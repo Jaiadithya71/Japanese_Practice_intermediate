@@ -115,6 +115,7 @@ const ASSETS = [
   "./js/planner.js",
   "./js/pull-refresh.js",
   "./js/reader.js",
+  "./js/romaji.js",
   "./js/reading-lookup.js",
   "./js/reading-times.js",
   "./js/reading-types.js",

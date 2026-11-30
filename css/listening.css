@@ -31,7 +31,10 @@
 .listen-art { display:flex; align-items:center; justify-content:center; width:58px; height:58px; margin:0 auto .7rem; border-radius:18px; background:linear-gradient(145deg,rgba(212,175,106,.22),rgba(168,85,247,.2)); color:#e3c88f; font-size:1.4rem; box-shadow:0 8px 24px rgba(168,85,247,.12); }
 .listen-now-label { text-align:center; color:#e3c88f; text-transform:uppercase; letter-spacing:.08em; font-size:.65rem; font-weight:800; }
 .listen-current-term { margin:.4rem 0 .2rem; color:#fff; text-align:center; font-family:var(--font-display); font-size:1.65rem; font-weight:800; line-height:1.25; }
-.listen-current-meaning { min-height:2.4em; margin:0; color:#c8ccda; text-align:center; font-size:.91rem; line-height:1.35; }
+.listen-current-meaning { min-height:1.4em; margin:0; color:#c8ccda; text-align:center; font-size:.91rem; line-height:1.35; }
+.listen-current-term ruby rt { font-size:.5em; font-weight:600; color:#e3c88f; letter-spacing:.02em; }
+body.hide-furigana .listen-current-term rt { visibility:visible; }
+.listen-current-romaji { min-height:1.3em; margin:.35rem 0 0; color:#8f97ab; text-align:center; font-size:.9rem; letter-spacing:.03em; }
 .listen-current-lesson { margin:.65rem 0 1rem; color:var(--text-dim); text-align:center; font-size:.72rem; }
 .listen-progress { width:100%; accent-color:#d4af6a; }
 .listen-progress-label { display:flex; justify-content:space-between; color:var(--text-dim); font-size:.68rem; }

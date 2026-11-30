@@ -1,4 +1,5 @@
 import { state } from './state.js';
+import { kanaToRomaji } from './romaji.js';
 
 const STORE_NAME = 'n3-listening-audio-v1';
 const STORE_VERSION = 1;
@@ -74,6 +75,7 @@ function selectedOccurrences(lessonSelection = selectedLessons) {
         lessonLabel: lesson.label,
         reading: word.reading,
         term: word.term_ja || word.reading,
+        ruby: word.ruby_html || '',
         meaning: word.meaning_en
       });
     }
@@ -224,6 +226,16 @@ function escapeHtml(value) {
 }
 function escapeAttr(value) { return escapeHtml(value).replace(/`/g, '&#96;'); }
 
+const KANJI_RE = /[\u4e00-\u9fff]/;
+
+// Furigana for the word on screen: the book's per-kanji ruby when there is one, else the whole reading.
+function termHtml(item) {
+  if (item.ruby && /<ruby>/.test(item.ruby)) return item.ruby;
+  const term = item.term || '';
+  if (KANJI_RE.test(term) && item.reading && !/[／/]/.test(term)) return `<ruby>${escapeHtml(term)}<rt>${escapeHtml(item.reading)}</rt></ruby>`;
+  return escapeHtml(term);
+}
+
 function renderPlayer() {
   const item = queue[currentIndex];
   const term = document.getElementById('listen-current-term');
@@ -233,7 +245,12 @@ function renderPlayer() {
   const next = document.getElementById('listen-next');
   const toggle = document.getElementById('listen-toggle');
   const player = document.getElementById('listen-audio-player');
-  if (term) term.textContent = item ? item.term : 'Ready to listen';
+  if (term) {
+    if (item) term.innerHTML = termHtml(item);
+    else term.textContent = 'Ready to listen';
+  }
+  const romaji = document.getElementById('listen-current-romaji');
+  if (romaji) romaji.textContent = item ? kanaToRomaji(item.reading) : '';
   if (meaning) meaning.textContent = item ? item.meaning : '';
   if (lesson) lesson.textContent = item ? `Lesson ${item.lessonLabel} · ${currentIndex + 1} of ${queue.length}` : 'No lesson selected';
   if (previous) previous.disabled = currentIndex <= 0;
