@@ -34,7 +34,7 @@ import './backup.js';
 import './time.js';
 import './daylog.js';
 import { buildIndexes } from './indexes.js';
-import { initListening } from './listening.js?v=20261130-play-switch';
+import { initListening } from './listening.js?v=20261130-bg-audio';
 import { initUpdateCheck } from './update-check.js?v=20261106-1';
 import './session.js';
 import './planner.js';
@@ -183,7 +183,7 @@ window.__n3CurrentView = () => state.currentView;
 async function prepareOfflineShell() {
   if (!('serviceWorker' in navigator)) return;
   try {
-    await navigator.serviceWorker.register('./sw.js?v=20261120-listening', { scope: './' });
+    await navigator.serviceWorker.register('./sw.js?v=20261130-bg-audio', { scope: './' });
     await Promise.race([
       navigator.serviceWorker.ready,
       new Promise(resolve => setTimeout(resolve, 8000))

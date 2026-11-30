@@ -164,3 +164,71 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
+
+// ---- Background audio download ----
+// The Listening tab sends the whole selection here. The service worker saves the clips
+// itself, several at a time, into the same offline store the Listening tab reads. It keeps
+// going if the tab is closed or the screen locks, and shows no notification.
+const AUDIO_DB = 'n3-listening-audio-v1';
+const AUDIO_JOB_KEY = '__bgjob__:n3-listening-audio';
+
+function audioDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(AUDIO_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('clips')) request.result.createObjectStore('clips', { keyPath: 'key' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function idbPut(db, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('clips', 'readwrite');
+    tx.objectStore('clips').put(value);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+let audioJobRunning = false;
+
+async function runAudioJob({ entries, version, noStore }) {
+  if (audioJobRunning || !Array.isArray(entries) || !entries.length) return;
+  audioJobRunning = true;
+  try {
+    const db = await audioDb();
+    const total = entries.length;
+    let saved = 0;
+    let failed = 0;
+    let next = 0;
+    const record = extra => idbPut(db, { key: AUDIO_JOB_KEY, total, saved, version, done: false, heartbeat: Date.now(), ...extra }).catch(() => {});
+    await record({});
+    const worker = async () => {
+      while (next < total) {
+        const entry = entries[next++];
+        try {
+          const response = await fetch(entry.url, { cache: noStore ? 'no-store' : 'default' });
+          if (!response.ok) throw new Error('bad status');
+          const blob = await response.blob();
+          if (!blob.size) throw new Error('empty');
+          await idbPut(db, { key: entry.key, blob, savedAt: Date.now() });
+          saved += 1;
+        } catch (_) { failed += 1; }
+        if ((saved + failed) % 10 === 0) await record({});
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    await record({ done: true, outcome: failed ? 'fail' : 'success' });
+  } finally {
+    audioJobRunning = false;
+  }
+}
+
+self.addEventListener('message', event => {
+  const msg = event.data;
+  if (!msg || msg.type !== 'n3-save-audio') return;
+  event.waitUntil(runAudioJob(msg));
+});

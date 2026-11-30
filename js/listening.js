@@ -579,6 +579,120 @@ export function clearSelection() {
   renderPlayer();
 }
 
+const BG_ID = 'n3-listening-audio';
+const BG_JOB_KEY = '__bgjob__:' + BG_ID;
+let bgWatching = false;
+
+async function readRaw(key) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('clips', 'readonly').objectStore('clips').get(key);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function writeRaw(value) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('clips', 'readwrite');
+    tx.objectStore('clips').put(value);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+async function deleteRaw(key) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('clips', 'readwrite');
+    tx.objectStore('clips').delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function setDownloadButton(disabled) {
+  const button = document.getElementById('listen-download');
+  if (button) button.disabled = disabled;
+}
+
+async function audioWorker() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const reg = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise(resolve => setTimeout(() => resolve(null), 4000))
+    ]);
+    return reg && reg.active ? reg.active : null;
+  } catch (_) { return null; }
+}
+
+// Shows the result of a background save, or follows one that is still running.
+// Called when the tab opens and whenever it comes back to the front.
+export async function reconcileBackgroundJob() {
+  if (bgWatching) return;
+  let job = null;
+  try { job = await readRaw(BG_JOB_KEY); } catch (_) { return; }
+  if (!job) return;
+  const stale = !job.done && Date.now() - (job.heartbeat || 0) > 45000;
+  if (job.done || stale) {
+    await deleteRaw(BG_JOB_KEY).catch(() => {});
+    if (job.done && job.outcome === 'success') {
+      if (job.version) { try { localStorage.setItem(`${STORAGE_PREFIX}audio_pack_version`, String(job.version)); } catch (_) {} packUpdateAvailable = false; }
+      setStatus(`Saved ${job.total} clips. Ready to play.`, 'success');
+    } else {
+      const have = job.done ? job.saved : await countSavedFor(job);
+      setStatus(`Saved ${have} of ${job.total} clips. Tap Save again to finish the rest.`, 'warning');
+    }
+    downloadBusy = false;
+    setDownloadButton(false);
+    renderStorageStatus();
+    return;
+  }
+  watchBackground();
+}
+
+async function countSavedFor(job) { return job.saved || 0; }
+
+function watchBackground() {
+  if (bgWatching) return;
+  bgWatching = true;
+  downloadBusy = true;
+  setDownloadButton(true);
+  (async () => {
+    for (;;) {
+      const job = await readRaw(BG_JOB_KEY).catch(() => null);
+      if (!job || job.done || Date.now() - (job.heartbeat || 0) > 45000) break;
+      const pct = job.total ? Math.min(99, Math.floor(job.saved / job.total * 100)) : 0;
+      setStatus(`Saving audio: ${pct}%. You can leave this tab.`, 'info');
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+    bgWatching = false;
+    await reconcileBackgroundJob();
+  })();
+}
+
+async function startBackgroundDownload(entries) {
+  const worker = await audioWorker();
+  if (!worker) return false;
+  try {
+    const list = entries.map(([key, item]) => {
+      const url = manifestByKey.get(key)?.url;
+      if (!url) throw new Error(`Missing audio URL for ${item.reading}.`);
+      return { key, url };
+    });
+    await writeRaw({ key: BG_JOB_KEY, total: list.length, saved: 0, version: packVersion, done: false, heartbeat: Date.now() });
+    worker.postMessage({ type: 'n3-save-audio', entries: list, version: packVersion, noStore: packUpdateAvailable });
+    watchBackground();
+    return true;
+  } catch (_) {
+    await deleteRaw(BG_JOB_KEY).catch(() => {});
+    return false; // fall back to saving inside this tab
+  }
+}
+
 export async function downloadSelectedAudio() {
   if (downloadBusy) return;
   const uniquePairs = selectedUniquePairs();
@@ -592,30 +706,41 @@ export async function downloadSelectedAudio() {
     setStatus(`The audio pack is not installed for ${missing.length} unique clips. The audio files must be supplied separately from the public app code.`, 'warning');
     return;
   }
+  const entries = packUpdateAvailable ? [...uniquePairs] : [...uniquePairs].filter(([key]) => !cache.has(key));
+  if (!entries.length) {
+    setStatus(`All ${uniquePairs.size} clips are already saved on this device.`, 'success');
+    return;
+  }
+  if (await startBackgroundDownload(entries)) return;
+
+  // Fallback (browser without Background Fetch): save inside this tab, several clips at a time.
   downloadBusy = true;
-  const button = document.getElementById('listen-download');
-  if (button) button.disabled = true;
+  setDownloadButton(true);
   let saved = 0;
   try {
-  const entries = packUpdateAvailable ? [...uniquePairs] : [...uniquePairs].filter(([key]) => !cache.has(key));
-  for (const [key, item] of entries) {
-      const source = manifestByKey.get(key)?.url;
-      if (!source) throw new Error(`Missing audio URL for ${item.reading}.`);
-      const response = await fetch(source, { cache: packUpdateAvailable ? 'no-store' : 'default' });
-      if (!response.ok) throw new Error(`Audio fetch returned ${response.status} for ${item.reading}.`);
-      const blob = await response.blob();
-      if (!blob.size) throw new Error(`Empty audio file for ${item.reading}.`);
-      await writeClip(key, blob);
-      saved += 1;
-      setStatus(`Saving audio: ${saved} of ${entries.length} clips. Keep this tab open until it finishes.`, 'info');
-    }
+    let next = 0;
+    const worker = async () => {
+      while (next < entries.length) {
+        const [key, item] = entries[next++];
+        const source = manifestByKey.get(key)?.url;
+        if (!source) throw new Error(`Missing audio URL for ${item.reading}.`);
+        const response = await fetch(source, { cache: packUpdateAvailable ? 'no-store' : 'default' });
+        if (!response.ok) throw new Error(`Audio fetch returned ${response.status} for ${item.reading}.`);
+        const blob = await response.blob();
+        if (!blob.size) throw new Error(`Empty audio file for ${item.reading}.`);
+        await writeClip(key, blob);
+        saved += 1;
+        setStatus(`Saving audio: ${saved} of ${entries.length} clips. Keep this tab open until it finishes.`, 'info');
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(5, entries.length) }, worker));
     if (packVersion) { try { localStorage.setItem(`${STORAGE_PREFIX}audio_pack_version`, packVersion); } catch (_) {} packUpdateAvailable = false; }
     setStatus(`Saved ${uniquePairs.size} unique clips for ${selectedOccurrences().length} lesson plays on this device.`, 'success');
   } catch (error) {
     setStatus(`Audio save stopped: ${error.message}`, 'error');
   } finally {
     downloadBusy = false;
-    if (button) button.disabled = false;
+    setDownloadButton(false);
     renderStorageStatus();
   }
 }
@@ -705,7 +830,7 @@ async function renderStorageStatus() {
       const request = tx.objectStore('clips').count();
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
-    });
+    }).then(async total => ((await readRaw(BG_JOB_KEY).catch(() => null)) ? total - 1 : total));
     countEl.textContent = packUpdateAvailable && count > 0
       ? `${count.toLocaleString()} clips saved on this device · update available`
       : `${count.toLocaleString()} clips saved on this device`;
@@ -729,6 +854,11 @@ export async function initListening() {
   renderLessonTiles();
   renderPlayer();
   renderStorageStatus();
+  reconcileBackgroundJob();
+  if (!window.__n3ListenVisBound) {
+    window.__n3ListenVisBound = true;
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reconcileBackgroundJob(); });
+  }
   const player = document.getElementById('listen-audio-player');
   if (player && !player.dataset.bound) {
     player.dataset.bound = '1';
