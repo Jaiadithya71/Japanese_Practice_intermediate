@@ -8,6 +8,7 @@ const SEPARATOR = '\u241f';
 
 let selectedLessons = new Set();
 let queue = [];
+let queueSelection = new Set(); // lessons the current queue was built from
 let currentIndex = -1;
 let manifestByKey = new Map();
 let packVersion = null;
@@ -82,6 +83,25 @@ function selectedOccurrences(lessonSelection = selectedLessons) {
 
 export function buildListeningQueue(lessonSelection = selectedLessons) {
   return selectedOccurrences(lessonSelection);
+}
+
+function selectionDiffersFromQueue() {
+  if (!queue.length) return false;
+  if (queueSelection.size !== selectedLessons.size) return true;
+  for (const key of selectedLessons) if (!queueSelection.has(key)) return true;
+  return false;
+}
+
+function selectedLabelsCompact() {
+  const labels = allLessons().filter(lesson => selectedLessons.has(lesson.chapter)).map(lesson => lesson.label);
+  if (!labels.length) return '';
+  const nums = labels.map(label => Number(label));
+  if (labels.length > 1 && nums.every(n => Number.isFinite(n))) {
+    const sorted = [...nums].sort((a, b) => a - b);
+    if (sorted[sorted.length - 1] - sorted[0] === sorted.length - 1) return `${sorted[0]}\u2013${sorted[sorted.length - 1]}`;
+  }
+  if (labels.length <= 3) return labels.join(', ');
+  return `${labels.slice(0, 3).join(', ')} +${labels.length - 3}`;
 }
 
 function selectedUniquePairs() {
@@ -218,9 +238,22 @@ function renderPlayer() {
   if (lesson) lesson.textContent = item ? `Lesson ${item.lessonLabel} · ${currentIndex + 1} of ${queue.length}` : 'No lesson selected';
   if (previous) previous.disabled = currentIndex <= 0;
   if (next) next.disabled = !queue.length || currentIndex >= queue.length - 1;
+  const differs = selectionDiffersFromQueue();
   if (toggle) {
     toggle.disabled = !queue.length;
-    toggle.innerHTML = player && !player.paused ? '<i class="fa-solid fa-pause"></i><span>Pause</span>' : '<i class="fa-solid fa-play"></i><span>Play</span>';
+    if (player && !player.paused) toggle.innerHTML = '<i class="fa-solid fa-pause"></i><span>Pause</span>';
+    else if (differs) toggle.innerHTML = `<i class="fa-solid fa-play"></i><span>Play ${escapeHtml(selectedLabelsCompact())}</span>`;
+    else toggle.innerHTML = '<i class="fa-solid fa-play"></i><span>Play</span>';
+  }
+  const note = document.getElementById('listen-selection-note');
+  if (note) {
+    if (differs) {
+      const labels = selectedLabelsCompact();
+      const word = selectedLessons.size > 1 ? 'Lessons' : 'Lesson';
+      const from = queue[currentIndex]?.lessonLabel;
+      note.innerHTML = `<i class="fa-solid fa-circle-info"></i> Selection changed: <b>Play</b> starts ${escapeHtml(word)} ${escapeHtml(labels)} from word 1.${from ? ` Lesson ${escapeHtml(from)} stops.` : ''}`;
+      note.hidden = false;
+    } else note.hidden = true;
   }
   if ('mediaSession' in navigator) {
     try { navigator.mediaSession.playbackState = player && !player.paused ? 'playing' : 'paused'; } catch (_) {}
@@ -517,6 +550,7 @@ export function toggleLesson(chapter) {
   else selectedLessons.add(chapter);
   persistSelection();
   renderLessonTiles();
+  renderPlayer();
 }
 
 function persistSelection() {
@@ -527,12 +561,14 @@ export function selectAll() {
   selectedLessons = new Set(orderedLessonKeys());
   persistSelection();
   renderLessonTiles();
+  renderPlayer();
 }
 
 export function clearSelection() {
   selectedLessons.clear();
   persistSelection();
   queue = [];
+  queueSelection = new Set();
   currentIndex = -1;
   segments = [];
   currentSegmentIndex = -1;
@@ -591,6 +627,7 @@ export async function startPlayback() {
     return;
   }
   queue = occurrences;
+  queueSelection = new Set(selectedLessons);
   const keys = new Set(queue.map(item => item.key));
   const present = await savedKeys(keys);
   if (packUpdateAvailable && present.size) {
@@ -650,6 +687,7 @@ export async function togglePlayback() {
   const player = document.getElementById('listen-audio-player');
   if (!player) return;
   if (!queue.length || currentIndex < 0) return startPlayback();
+  if (player.paused && selectionDiffersFromQueue()) return startPlayback();
   if (player.paused) {
     try { await player.play(); setStatus('Playing Japanese, then English.', 'success'); }
     catch (_) { setStatus('Tap Play again to start audio.', 'warning'); }
