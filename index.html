@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="css/home-mobile.css?v=2" />
   <link rel="stylesheet" href="css/study-mobile.css?v=20261120-n3-retry-local" />
   <link rel="stylesheet" href="css/premium.css?v=1" />
-  <link rel="stylesheet" href="css/listening.css?v=20261201-tracks2" />
+  <link rel="stylesheet" href="css/listening.css?v=20261201-tracks3" />
 </head>
 <body>
 
@@ -1196,7 +1196,7 @@
             <button type="button" id="listen-repeat" aria-label="Repeat: off" title="Repeat: off" onclick="window.N3Listening.cycleRepeat()"><i class="fa-solid fa-repeat"></i></button>
           </div>
           <div id="listen-selection-note" class="listen-selection-note" hidden></div>
-          <p class="listen-bg-hint">Plays as one continuous track across your selected lessons.</p>
+          <p class="listen-bg-hint">Plays as continuous tracks of up to about 300 words, split between lessons.</p>
           <label class="listen-settings"><span>Playback speed <strong id="listen-speed-label">1×</strong></span><input id="listen-speed" type="range" min="0.7" max="1.3" step="0.1" value="1" oninput="window.N3Listening.setSpeed(this.value)" /></label>
           <button type="button" class="listen-control listen-download" id="listen-download" onclick="window.N3Listening.downloadSelectedAudio()"><i class="fa-solid fa-download"></i> Save selected audio</button>
           <div id="listen-status" class="listen-status is-info" role="status" aria-live="polite"></div>
@@ -1300,7 +1300,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=20261201-tracks2"></script>
+  <script type="module" src="js/main.js?v=20261201-tracks3"></script>
 
   <!-- ===== SLIDE-OVER SETTINGS DRAWER ===== -->
   <div id="settings-drawer-overlay" class="settings-drawer-overlay" onclick="if(event.target===this)closeSettingsDrawer()">

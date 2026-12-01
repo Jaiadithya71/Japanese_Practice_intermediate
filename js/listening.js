@@ -466,7 +466,7 @@ async function loadSegment(segIdx, itemPos = 0, autoPlay = false, handoff = fals
   currentSegmentIndex = segIdx;
   let entry;
   try {
-    setStatus(`Preparing lesson ${seg.lessonLabel} as one continuous track.`, 'info');
+    setStatus(`Preparing a track of ${seg.items.length} words.`, 'info');
     entry = await ensureSegmentAudio(seg);
   } catch (error) {
     mergedPlaybackFailed = true;
@@ -482,7 +482,7 @@ async function loadSegment(segIdx, itemPos = 0, autoPlay = false, handoff = fals
   updateMediaSession(queue[currentIndex]);
   player.currentTime = entry.boundaries[itemPos]?.start || 0;
   if (autoPlay) {
-    try { await player.play(); setStatus('Playing Japanese, then English. One continuous track across the selected lessons.', 'success'); }
+    try { await player.play(); setStatus(segments.length > 1 ? `Playing Japanese, then English. Track ${segIdx + 1} of ${segments.length}; the next track starts when this one ends.` : 'Playing Japanese, then English. All selected lessons are one continuous track.', 'success'); }
     catch (_) { setStatus('Tap Play to start audio. Your browser may require a direct tap.', 'warning'); }
   }
   syncLoop();
