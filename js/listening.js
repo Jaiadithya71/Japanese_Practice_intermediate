@@ -349,10 +349,11 @@ function getAudioContext() {
   return audioContext;
 }
 
-function encodeWav16(samples, sampleRate) {
-  const dataSize = samples.length * 2;
-  const buffer = new ArrayBuffer(44 + dataSize);
-  const view = new DataView(buffer);
+function wavBlobFromChunks(chunks, totalSamples, sampleRate) {
+  // chunks are Int16Array pieces; the Blob joins them without making another full copy in memory.
+  const dataSize = totalSamples * 2;
+  const header = new ArrayBuffer(44);
+  const view = new DataView(header);
   const writeString = (offset, text) => { for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i)); };
   writeString(0, 'RIFF');
   view.setUint32(4, 36 + dataSize, true);
@@ -367,11 +368,7 @@ function encodeWav16(samples, sampleRate) {
   view.setUint16(34, 16, true);
   writeString(36, 'data');
   view.setUint32(40, dataSize, true);
-  for (let i = 0; i < samples.length; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
-    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-  }
-  return new Blob([buffer], { type: 'audio/wav' });
+  return new Blob([header, ...chunks], { type: 'audio/wav' });
 }
 
 // Playback is built from "tracks". Normally several whole lessons are joined into ONE track, so
@@ -379,7 +376,7 @@ function encodeWav16(samples, sampleRate) {
 // (a new play() after the track ends is what stopped playback between lessons). Very long
 // selections are split into tracks of at most MAX_TRACK_ITEMS words, always on a lesson boundary.
 // In "repeat this lesson" mode each lesson is its own track so the native loop repeats just that lesson.
-const MAX_TRACK_ITEMS = 450;
+const MAX_TRACK_ITEMS = 300;
 
 function buildSegments() {
   segments = [];
@@ -398,28 +395,28 @@ async function ensureSegmentAudio(seg) {
   const cached = segmentAudioCache.get(seg.key);
   if (cached) return cached;
   const ctx = getAudioContext();
-  const buffers = [];
+  // Decode one clip at a time and keep only 16-bit samples, so a long track never holds
+  // every decoded clip (32-bit floats) in memory at once.
+  const chunks = [];
+  const boundaries = [];
+  let total = 0;
+  const sampleRate = ctx.sampleRate;
   for (const item of seg.items) {
     const blob = await readClip(item.key);
     if (!blob) throw new Error(`Missing saved clip for ${item.reading}.`);
-    buffers.push(await ctx.decodeAudioData(await blob.arrayBuffer()));
-  }
-  const sampleRate = buffers[0].sampleRate;
-  const boundaries = [];
-  let total = 0;
-  for (const buf of buffers) { boundaries.push({ start: total / sampleRate }); total += buf.length; }
-  const mono = new Float32Array(total);
-  let offset = 0;
-  for (const buf of buffers) {
+    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
     const ch0 = buf.getChannelData(0);
-    if (buf.numberOfChannels === 1) mono.set(ch0, offset);
-    else {
-      const ch1 = buf.getChannelData(1);
-      for (let i = 0; i < buf.length; i++) mono[offset + i] = (ch0[i] + ch1[i]) / 2;
+    const ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+    const pcm = new Int16Array(buf.length);
+    for (let i = 0; i < buf.length; i++) {
+      const v = Math.max(-1, Math.min(1, ch1 ? (ch0[i] + ch1[i]) / 2 : ch0[i]));
+      pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
     }
-    offset += buf.length;
+    boundaries.push({ start: total / sampleRate });
+    total += pcm.length;
+    chunks.push(pcm);
   }
-  const entry = { url: URL.createObjectURL(encodeWav16(mono, sampleRate)), boundaries, duration: total / sampleRate };
+  const entry = { url: URL.createObjectURL(wavBlobFromChunks(chunks, total, sampleRate)), boundaries, duration: total / sampleRate };
   segmentAudioCache.set(seg.key, entry);
   return entry;
 }
@@ -485,7 +482,7 @@ async function loadSegment(segIdx, itemPos = 0, autoPlay = false, handoff = fals
   updateMediaSession(queue[currentIndex]);
   player.currentTime = entry.boundaries[itemPos]?.start || 0;
   if (autoPlay) {
-    try { await player.play(); setStatus('Playing Japanese, then English. One continuous track per lesson, so it keeps playing with the screen off.', 'success'); }
+    try { await player.play(); setStatus('Playing Japanese, then English. One continuous track across the selected lessons.', 'success'); }
     catch (_) { setStatus('Tap Play to start audio. Your browser may require a direct tap.', 'warning'); }
   }
   syncLoop();
