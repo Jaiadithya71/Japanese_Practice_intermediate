@@ -374,13 +374,23 @@ function encodeWav16(samples, sampleRate) {
   return new Blob([buffer], { type: 'audio/wav' });
 }
 
+// Playback is built from "tracks". Normally several whole lessons are joined into ONE track, so
+// moving from one lesson to the next happens inside the audio and never needs a new play() call
+// (a new play() after the track ends is what stopped playback between lessons). Very long
+// selections are split into tracks of at most MAX_TRACK_ITEMS words, always on a lesson boundary.
+// In "repeat this lesson" mode each lesson is its own track so the native loop repeats just that lesson.
+const MAX_TRACK_ITEMS = 450;
+
 function buildSegments() {
   segments = [];
+  const perLesson = repeatMode === 'lesson';
   for (let i = 0; i < queue.length; i++) {
     const item = queue[i];
     const last = segments[segments.length - 1];
-    if (last && last.chapter === item.chapter) last.items.push(item);
-    else segments.push({ chapter: item.chapter, lessonLabel: item.lessonLabel, items: [item], queueStart: i, key: `${item.chapter}:${i}` });
+    const sameLesson = last && last.items[last.items.length - 1].chapter === item.chapter;
+    const fits = last && last.items.length < MAX_TRACK_ITEMS;
+    if (last && (sameLesson || (!perLesson && fits))) last.items.push(item);
+    else segments.push({ chapter: item.chapter, lessonLabel: item.lessonLabel, items: [item], queueStart: i, key: `${item.chapter}:${i}:${perLesson ? 'l' : 't'}` });
   }
 }
 
@@ -452,7 +462,7 @@ function seekToBoundary(pos, autoPlay = true) {
   if (autoPlay && player.paused) player.play().catch(() => {});
 }
 
-async function loadSegment(segIdx, itemPos = 0, autoPlay = false) {
+async function loadSegment(segIdx, itemPos = 0, autoPlay = false, handoff = false) {
   const player = document.getElementById('listen-audio-player');
   if (!player || segIdx < 0 || segIdx >= segments.length) return;
   const seg = segments[segIdx];
@@ -479,6 +489,12 @@ async function loadSegment(segIdx, itemPos = 0, autoPlay = false) {
     catch (_) { setStatus('Tap Play to start audio. Your browser may require a direct tap.', 'warning'); }
   }
   syncLoop();
+  if (autoPlay && handoff) {
+    // Safety net: if the browser accepted play() but left the new track paused, start it again.
+    setTimeout(() => {
+      if (currentSegmentIndex === segIdx && player.paused && !player.ended && player.currentTime < 1) player.play().catch(() => {});
+    }, 1200);
+  }
   const nextSeg = segments[segIdx + 1];
   // Pre-build the wrap-around lesson too, so repeat-all can restart instantly at track end.
   const wrapSeg = !nextSeg && repeatMode === 'all' && segments.length > 1 ? segments[0] : null;
@@ -509,8 +525,8 @@ function onPlayerEnded() {
     if (player) { player.currentTime = 0; player.play().catch(() => {}); }
     return;
   }
-  if (currentSegmentIndex + 1 < segments.length) { loadSegment(currentSegmentIndex + 1, 0, true); return; }
-  if (repeatMode === 'all') { loadSegment(0, 0, true); return; }
+  if (currentSegmentIndex + 1 < segments.length) { loadSegment(currentSegmentIndex + 1, 0, true, true); return; }
+  if (repeatMode === 'all') { loadSegment(0, 0, true, true); return; }
   renderPlayer();
   setStatus('Listening queue finished.', 'success');
 }
@@ -548,6 +564,21 @@ export function cycleRepeat() {
   applyRepeatButton();
   const label = repeatMode === 'off' ? 'Repeat off.' : repeatMode === 'all' ? 'Repeat all selected lessons: on.' : 'Repeat the current lesson: on.';
   setStatus(label, 'info');
+  rebuildTracksForRepeat();
+}
+
+// Repeat mode changes how lessons are grouped into tracks; regroup without stopping playback.
+function rebuildTracksForRepeat() {
+  if (!queue.length || !segments.length || !segmentEntry || currentSegmentIndex < 0 || mergedPlaybackFailed) return;
+  const player = document.getElementById('listen-audio-player');
+  const wasPlaying = !!player && !player.paused;
+  const before = segments.map(seg => `${seg.queueStart}-${seg.items.length}`).join(',');
+  const idx = currentIndex;
+  buildSegments();
+  const after = segments.map(seg => `${seg.queueStart}-${seg.items.length}`).join(',');
+  if (before === after) { currentSegmentIndex = segments.findIndex(seg => idx >= seg.queueStart && idx < seg.queueStart + seg.items.length); return; }
+  const segIdx = segments.findIndex(seg => idx >= seg.queueStart && idx < seg.queueStart + seg.items.length);
+  if (segIdx >= 0) loadSegment(segIdx, idx - segments[segIdx].queueStart, wasPlaying);
 }
 
 function applyRepeatButton() {
