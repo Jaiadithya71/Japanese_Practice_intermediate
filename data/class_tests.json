@@ -1,7 +1,7 @@
 {
  "metadata": {
   "description": "Practice questions from N3 class tests (L9-18 vocab and kanji, plus grammar D-E), with correct answers and English translations.",
-  "count": 205
+  "count": 225
  },
  "tests": [
   {
@@ -2944,6 +2944,253 @@
       "ふうじぎ"
      ],
      "correct": 1
+    }
+   ]
+  },
+  {
+   "id": "class-kanji-l21-22",
+   "title": "漢字テスト L21-22",
+   "title_en": "Kanji Test L21-22",
+   "questions": [
+    {
+     "id": "class-kanji-l21-22-01",
+     "question": "01）ねむくなったのは、薬の［ふくさよう］なのかもしれない。",
+     "question_en": "Maybe it is a side effect of the medicine that made me sleepy.",
+     "options": [
+      "副左用",
+      "副作用",
+      "福作用",
+      "服左用"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-kanji-l21-22-02",
+     "question": "02）もうすぐ兄が２階から［おりて］きます。",
+     "question_en": "My older brother will come down from the second floor soon.",
+     "options": [
+      "降りて",
+      "折りて",
+      "借りて",
+      "下りて"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-kanji-l21-22-03",
+     "question": "03）角を曲がったら、［ゆうびんきょく］ があった。",
+     "question_en": "When I turned the corner, there was a post office.",
+     "options": [
+      "垂使曲",
+      "郵便局",
+      "郵使局",
+      "郵便居"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-kanji-l21-22-04",
+     "question": "04）ああ、山川さんですね。先週、パーティーでお会いしました。［おぼえて］ いますよ。",
+     "question_en": "Ah, you are Mr. Yamakawa. We met at the party last week. I remember you.",
+     "options": [
+      "筧えて",
+      "忘えて",
+      "営えて",
+      "覚えて"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-kanji-l21-22-05",
+     "question": "05）自分の ［にもつ］ を運ぶついでに、母のも運んでおいた。",
+     "question_en": "While carrying my own luggage, I carried my mother's too.",
+     "options": [
+      "河手",
+      "何物",
+      "荷物",
+      "向物"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-kanji-l21-22-06",
+     "question": "06）ちょっと怒（おこ）りすぎたみたいだ。外で頭を ［ひやして］ くるよ。",
+     "question_en": "I seem to have gotten too angry. I will go cool my head outside.",
+     "options": [
+      "冷やして",
+      "涼して",
+      "寒して",
+      "汚して"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-kanji-l21-22-07",
+     "question": "07）赤ちゃんの歯が ［はえて］ きた。",
+     "question_en": "The baby's teeth have come in.",
+     "options": [
+      "入えて",
+      "生えて",
+      "歯えて",
+      "葉えて"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-kanji-l21-22-08",
+     "question": "08）もし、［かこ］ に戻（もど）れるのなら、高校生に戻（もど）りたい。",
+     "question_en": "If I could go back to the past, I would want to be a high school student again.",
+     "options": [
+      "過去",
+      "過云",
+      "過公",
+      "過台"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-kanji-l21-22-09",
+     "question": "09）祖母の大切な皿を［わって］しまった。",
+     "question_en": "I broke my grandmother's precious plate.",
+     "options": [
+      "割って",
+      "別って",
+      "分って",
+      "削って"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-kanji-l21-22-10",
+     "question": "10）クラスの仲間（なかま）たちにいじめられたせいで、田中さんは心を［とじて］ しまった。",
+     "question_en": "Because he was bullied by his classmates, Tanaka-san closed his heart.",
+     "options": [
+      "閑じて",
+      "開じて",
+      "閉じて",
+      "閇じて"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-kanji-l21-22-11",
+     "question": "11）［かれ］ が来ないはずがありません。きっと来ます。",
+     "question_en": "There is no way he will not come. He will surely come.",
+     "options": [
+      "波",
+      "彼",
+      "披",
+      "徐"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-kanji-l21-22-12",
+     "question": "01）祖父（そふ）は ［大工］ ではないが、自分で家を建てた。",
+     "question_en": "My grandfather is not a carpenter, but he built a house himself.",
+     "options": [
+      "おおこう",
+      "だいくう",
+      "だいく",
+      "くふう"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-kanji-l21-22-13",
+     "question": "02）ちょっと、［空］ の段ボールを持ってきてくれない？",
+     "question_en": "Could you bring me an empty cardboard box?",
+     "options": [
+      "そら",
+      "くう",
+      "あく",
+      "から"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-kanji-l21-22-14",
+     "question": "03）７月に［注文］しましたが、まだ来ていません。",
+     "question_en": "I ordered it in July, but it still has not arrived.",
+     "options": [
+      "さくぶん",
+      "ちゅうぶん",
+      "ちゅうもん",
+      "ろんぶん"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-kanji-l21-22-15",
+     "question": "04）［人間］ が環境（かんきょう）を壊（こわ）したら、動物たちはどうなるでしょうか。",
+     "question_en": "If humans destroy the environment, what will happen to the animals?",
+     "options": [
+      "にんげん",
+      "にんかん",
+      "じんかん",
+      "じんけん"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-kanji-l21-22-16",
+     "question": "05）友だちの書く［文字］は丸くてかわいい。",
+     "question_en": "My friend's handwriting is round and cute.",
+     "options": [
+      "ぶんがく",
+      "ぶんじ",
+      "ぶんしょう",
+      "もじ"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-kanji-l21-22-17",
+     "question": "06）熱がやっと下がったので今日はとても ［楽］ だ。",
+     "question_en": "My fever finally went down, so I feel much better today.",
+     "options": [
+      "がく",
+      "くすり",
+      "たのしみ",
+      "らく"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-kanji-l21-22-18",
+     "question": "07）［細く］ 切った紙をまとめて、箱（はこ）に入れた。",
+     "question_en": "I gathered the thinly cut paper and put it in the box.",
+     "options": [
+      "あつく",
+      "ほそく",
+      "ふとく",
+      "こまかく"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-kanji-l21-22-19",
+     "question": "08）公園で男の子が［転んで］いるのを見た。",
+     "question_en": "I saw a boy falling down in the park.",
+     "options": [
+      "たたんで",
+      "ころんで",
+      "はこんで",
+      "とんで"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-kanji-l21-22-20",
+     "question": "09）［先日］お目にかかった田中でございます。",
+     "question_en": "This is Tanaka, whom I met the other day.",
+     "options": [
+      "きのう",
+      "さきび",
+      "せんじつ",
+      "さくじつ"
+     ],
+     "correct": 3
     }
    ]
   },

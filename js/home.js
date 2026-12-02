@@ -10,7 +10,7 @@ import { peekItemStatus, getDueItemsCount, getVocabDueSummary } from './srs.js?v
 import { startStudy, renderCard, startDueReview, startSavedReviewAgain, startSavedReviewAgainAll, startSavedReviewAgainSelected } from './study.js?v=20261126-ra-multi';
 import { loadSavedReviewAgainByLesson } from './review-again-by-lesson.js?v=20261120-retry-by-lesson';
 import { grammarSections } from './grammar-lessons.js';
-import { getAllAvailableTests, startTestSession } from './test.js?v=20261119-class-tests';
+import { getAllAvailableTests, startTestSession } from './test.js?v=20261202-class-tests';
 import { getDay, getHeatmap30, getCurrentStreak } from './daylog.js';
 import { istDateKey } from './time.js';
 import { renderHeatmapGridHtml } from './today.js';
