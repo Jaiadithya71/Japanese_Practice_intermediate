@@ -14,22 +14,26 @@ export function collectFinalGrades(gradedEntries) {
   return finalGrades;
 }
 
-export function selectReviewAgainKeys(originalKeys, finalGrades, accuracyPercent, threshold) {
+// easyKeys: words already "mastered" when the session started. A Hard press on
+// one of them does not put it in Review again; an Again press still does.
+export function selectReviewAgainKeys(originalKeys, finalGrades, accuracyPercent, threshold, easyKeys) {
+  const easy = easyKeys instanceof Set ? easyKeys : new Set(easyKeys || []);
   const limit = normalizeReviewAgainThreshold(threshold);
   const keys = [...new Set(originalKeys || [])];
   if (!(Number(accuracyPercent) < limit)) return keys;
   return keys.filter(key => {
     const grade = finalGrades instanceof Map ? finalGrades.get(key) : finalGrades?.[key];
+    if (grade === 2 && easy.has(key)) return false;
     return grade === 1 || grade === 2;
   });
 }
 
-export function selectReviewAgainItems(originalItems, gradedEntries, accuracyPercent, threshold, keyOf) {
+export function selectReviewAgainItems(originalItems, gradedEntries, accuracyPercent, threshold, keyOf, easyKeys) {
   const finalGrades = collectFinalGrades(gradedEntries);
   const key = typeof keyOf === 'function' ? keyOf : item => item?.key || '';
   const originalKeys = (originalItems || []).map(key);
   const belowThreshold = Number(accuracyPercent) < normalizeReviewAgainThreshold(threshold);
   if (!belowThreshold) return { belowThreshold: false, items: [] };
-  const selected = new Set(selectReviewAgainKeys(originalKeys, finalGrades, accuracyPercent, threshold));
+  const selected = new Set(selectReviewAgainKeys(originalKeys, finalGrades, accuracyPercent, threshold, easyKeys));
   return { belowThreshold: true, items: (originalItems || []).filter(item => selected.has(key(item))) };
 }

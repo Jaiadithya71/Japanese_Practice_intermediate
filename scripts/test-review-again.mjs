@@ -38,4 +38,11 @@ assert.notEqual(retryQueue[0].stats.hist, queue[0].stats.hist);
 const sessionQueue = [...queue, { ...queue[0], _requeued: true }];
 assert.equal(sessionQueue.length, 4);
 assert.equal(repeatDueReviewItems(queue).length, 3, 'the repeat uses only the original captured scope');
+// Easy (mastered at session start) words: Hard is skipped, Again still saved.
+const easyItems = [{ key: 'V:eh' }, { key: 'V:ea' }, { key: 'V:nh' }];
+const easyOut = selectReviewAgainItems(easyItems, [
+  { key: 'V:eh', grade: 2 }, { key: 'V:ea', grade: 1 }, { key: 'V:nh', grade: 2 }
+], 50, 80, item => item.key, new Set(['V:eh', 'V:ea']));
+assert.deepEqual(easyOut.items.map(i => i.key), ['V:ea', 'V:nh']);
+assert.deepEqual(selectReviewAgainItems(easyItems, [{ key: 'V:eh', grade: 2 }], 50, 80, item => item.key).items.map(i => i.key), ['V:eh']);
 console.log('Review Again policy and queue tests passed.');

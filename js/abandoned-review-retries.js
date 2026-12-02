@@ -1,4 +1,6 @@
-export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedOccurrences) {
+export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedOccurrences, easyKeys) {
+  const easy = easyKeys instanceof Set ? easyKeys : new Set(easyKeys || []);
+  const keepGrade = (key, grade) => grade === 1 || (grade === 2 && !easy.has(key));
   const finalGrades = new Map();
   for (const occurrence of gradedOccurrences || []) {
     if (occurrence?.key && Number.isFinite(Number(occurrence.grade))) {
@@ -24,7 +26,7 @@ export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedO
     for (const item of Array.isArray(entry?.items) ? entry.items : []) {
       const key = item?.key || (item?.id ? `V:${item.id}` : '');
       const grade = finalGrades.get(key);
-      if (grade === undefined || grade === 1 || grade === 2) add(chapter, item);
+      if (grade === undefined || keepGrade(key, grade)) add(chapter, item);
     }
   }
 
@@ -33,7 +35,7 @@ export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedO
     const key = item?.key || (item?.id ? `V:${item.id}` : '');
     const isVocab = item?.type === 'vocab' || item?.book === 'vocab' || String(key).startsWith('V:');
     const grade = finalGrades.get(key);
-    if (isVocab && (grade === 1 || grade === 2)) add(item?.chapter, item);
+    if (isVocab && keepGrade(key, grade)) add(item?.chapter, item);
   }
 
   return Object.fromEntries([...result].map(([chapter, items]) => [chapter, items]));
@@ -61,7 +63,7 @@ export function persistAbandonedVocabRetries(state, studyHistory, formatItemKey,
     : state.dueReviewOriginalItems;
   const grades = getGradedOccurrences(state.sessionItems, studyHistory, formatItemKey);
   const before = loadSaved();
-  const merged = collectAbandonedVocabRetries(before, activeItems, grades);
+  const merged = collectAbandonedVocabRetries(before, activeItems, grades, state.dueReviewEasyKeys);
   const keysEqual = (left, right) => {
     const a = (left || []).map(item => item?.key || (item?.id ? `V:${item.id}` : '')).filter(Boolean);
     const b = (right || []).map(item => item?.key || (item?.id ? `V:${item.id}` : '')).filter(Boolean);
