@@ -14,7 +14,7 @@ assert.equal(normalizeReviewAgainThreshold(150), 100);
 assert.equal(normalizeReviewAgainThreshold('bad'), 80);
 const originalKeys = ['V:again', 'V:hard', 'V:good', 'V:again'];
 const grades = new Map([['V:again', 1], ['V:hard', 2], ['V:good', 3]]);
-assert.deepEqual(selectReviewAgainKeys(originalKeys, grades, 79, 80), ['V:again', 'V:hard']);
+assert.deepEqual(selectReviewAgainKeys(originalKeys, grades, 79, 80), ['V:again']);
 assert.deepEqual(selectReviewAgainKeys(originalKeys, grades, 80, 80), ['V:again', 'V:hard', 'V:good']);
 assert.deepEqual(selectReviewAgainKeys(originalKeys, grades, 100, 80), ['V:again', 'V:hard', 'V:good']);
 assert.deepEqual(selectReviewAgainKeys(originalKeys, grades, 50, 0), ['V:again', 'V:hard', 'V:good']);
@@ -27,7 +27,7 @@ const outcome = selectReviewAgainItems(originalItems, [
   { key: 'V:good', grade: 3 }
 ], 79, 80);
 assert.equal(outcome.belowThreshold, true);
-assert.deepEqual(outcome.items, [{ key: 'V:hard' }]);
+assert.deepEqual(outcome.items, [], 'Hard never saves; the Again word was re-queued and passed');
 assert.deepEqual(selectReviewAgainItems(originalItems, [], 80, 80).items, []);
 const queue = snapshotDueReviewItems(originalItems.map(item => ({ ...item, stats: { nextDue: 1, hist: [2] } })));
 const retryQueue = repeatDueReviewItems(queue);
@@ -38,11 +38,9 @@ assert.notEqual(retryQueue[0].stats.hist, queue[0].stats.hist);
 const sessionQueue = [...queue, { ...queue[0], _requeued: true }];
 assert.equal(sessionQueue.length, 4);
 assert.equal(repeatDueReviewItems(queue).length, 3, 'the repeat uses only the original captured scope');
-// Easy (mastered at session start) words: Hard is skipped, Again still saved.
-const easyItems = [{ key: 'V:eh' }, { key: 'V:ea' }, { key: 'V:nh' }];
-const easyOut = selectReviewAgainItems(easyItems, [
-  { key: 'V:eh', grade: 2 }, { key: 'V:ea', grade: 1 }, { key: 'V:nh', grade: 2 }
-], 50, 80, item => item.key, new Set(['V:eh', 'V:ea']));
-assert.deepEqual(easyOut.items.map(i => i.key), ['V:ea', 'V:nh']);
-assert.deepEqual(selectReviewAgainItems(easyItems, [{ key: 'V:eh', grade: 2 }], 50, 80, item => item.key).items.map(i => i.key), ['V:eh']);
-console.log('Review Again policy and queue tests passed.');
+// Again always saves; Hard saves only for words with hard status at session start.
+const hItems = [{ key: 'V:h' }, { key: 'V:a' }, { key: 'V:g' }, { key: 'V:hh' }];
+const hGrades = [{ key: 'V:h', grade: 2 }, { key: 'V:a', grade: 1 }, { key: 'V:g', grade: 3 }, { key: 'V:hh', grade: 2 }];
+assert.deepEqual(selectReviewAgainItems(hItems, hGrades, 50, 80, item => item.key).items.map(i => i.key), ['V:a']);
+assert.deepEqual(selectReviewAgainItems(hItems, hGrades, 50, 80, item => item.key, new Set(['V:hh'])).items.map(i => i.key), ['V:a', 'V:hh']);
+assert.deepEqual(selectReviewAgainItems(hItems, hGrades, 90, 80, item => item.key, new Set(['V:hh'])).items, []);

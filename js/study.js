@@ -10,9 +10,9 @@ import { kanjiReviewPlan } from './kanji-review-options.js';
 import { renderVocabularyKanjiBreakdown } from './vocab-kanji-breakdown.js';
 import { initialReviewPhase, canGradeReview, getReviewPhase } from './review-phase.js';
 import { snapshotDueReviewItems, repeatDueReviewItems } from './due-review-session.js?v=20261119-review-again';
-import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold, selectReviewAgainItems } from './review-again-policy.js?v=20261202-easy-skip';
+import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold, selectReviewAgainItems } from './review-again-policy.js?v=20261203-again-only';
 import { loadSavedReviewAgainByLesson, saveReviewAgainForLesson, clearReviewAgainForLesson } from './review-again-by-lesson.js?v=20261120-retry-by-lesson';
-import { persistAbandonedVocabRetries, resetStudySessionState } from './abandoned-review-retries.js?v=20261202-easy-skip';
+import { persistAbandonedVocabRetries, resetStudySessionState } from './abandoned-review-retries.js?v=20261203-again-only';
 
 const studyHistory = createStudyHistory();
 let reviewPhase = 'test';
@@ -174,8 +174,8 @@ function startDueReviewPool(pool, pillarFilter) {
   state.drillOrigin = pillarFilter === 'grammar' ? 'grammar' : 'home';
   state.omniDueFilter = pillarFilter;
   state.dueReviewActiveItems = snapshotDueReviewItems(pool);
-  // Words already mastered before this session's presses change their stats.
-  state.dueReviewEasyKeys = pool.map(item => formatItemKey(item)).filter(key => peekItemStatus(key) === 'mastered');
+  // Words with the "hard" vocab status before this session's presses change their stats.
+  state.dueReviewHardKeys = pool.map(item => formatItemKey(item)).filter(key => peekItemStatus(key) === 'hard');
   state.sessionItems = pool;
   state.sessionIdx = 0;
   state.sessionRight = 0;
@@ -310,7 +310,7 @@ function applyReviewAgainThreshold(accuracyPercent) {
     accuracyPercent,
     threshold,
     formatItemKey,
-    state.dueReviewEasyKeys
+    state.dueReviewHardKeys
   );
   state.dueReviewRetryItems = selection.items;
   state.dueReviewThresholdResult = {

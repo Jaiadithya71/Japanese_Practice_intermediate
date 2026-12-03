@@ -27,9 +27,14 @@ const result = collectAbandonedVocabRetries(saved, active, [
   { key: 'K:糸', grade: 1 }
 ]);
 assert.deepEqual(Object.fromEntries(Object.entries(result).map(([chapter, items]) => [chapter, items.map(item => item.key)])), {
-  '01': ['V:kept', 'V:new-hard'],
+  '01': ['V:kept'],
   '02': ['V:untouched', 'V:new-again']
 });
+
+// Hard keeps a word only when it had hard status at session start.
+assert.deepEqual(Object.keys(collectAbandonedVocabRetries({}, [{ key: 'V:x', chapter: '04', type: 'vocab' }, { key: 'V:y', chapter: '04', type: 'vocab' }], [
+  { key: 'V:x', grade: 2 }, { key: 'V:y', grade: 2 }], new Set(['V:y']))['04'].map(i => i.key)), ['0']);
+assert.equal(collectAbandonedVocabRetries({}, [{ key: 'V:x', chapter: '04', type: 'vocab' }], [{ key: 'V:x', grade: 2 }])['04'], undefined);
 
 // An Again grade counts even before its delayed re-queued occurrence appears.
 assert.deepEqual(collectAbandonedVocabRetries({}, [{ key: 'V:again', chapter: '03', type: 'vocab' }], [
@@ -69,14 +74,14 @@ const abandonState = {
   ]
 };
 const abandonHistory = createStudyHistory();
-for (const item of abandonState.sessionItems) abandonHistory.set(abandonState.sessionItems, item, { grade: item.key === 'V:old' ? 3 : 2 });
+for (const item of abandonState.sessionItems) abandonHistory.set(abandonState.sessionItems, item, { grade: item.key === 'V:old' ? 3 : 1 });
 assert.equal(persistAbandonedVocabRetries(
   abandonState, abandonHistory, item => item.key,
   () => savedState,
   (chapter, items) => storeCalls.push(['save', chapter, items.map(item => item.key)]),
   chapter => storeCalls.push(['clear', chapter])
 ), true);
-assert.deepEqual(storeCalls, [['save', '01', ['V:new']]], 'resolved saved Good is removed; new Hard card saved');
+assert.deepEqual(storeCalls, [['save', '01', ['V:new']]], 'resolved saved Good is removed; new Again card saved');
 const unchangedCalls = [];
 const preservedState = { isDueReviewMode: true, dueReviewPillar: 'vocab', sessionIdx: 0,
   sessionItems: [{}], dueReviewActiveItems: [{ key: 'V:unanswered', chapter: '01', type: 'vocab' }] };

@@ -1,6 +1,7 @@
-export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedOccurrences, easyKeys) {
-  const easy = easyKeys instanceof Set ? easyKeys : new Set(easyKeys || []);
-  const keepGrade = (key, grade) => grade === 1 || (grade === 2 && !easy.has(key));
+export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedOccurrences, hardKeys) {
+  // Final Again keeps a word. Final Hard keeps it only if it had the hard status at session start.
+  const hard = hardKeys instanceof Set ? hardKeys : new Set(hardKeys || []);
+  const keepGrade = (key, grade) => grade === 1 || (grade === 2 && hard.has(key));
   const finalGrades = new Map();
   for (const occurrence of gradedOccurrences || []) {
     if (occurrence?.key && Number.isFinite(Number(occurrence.grade))) {
@@ -21,7 +22,7 @@ export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedO
     result.get(chapter).push({ ...item, key });
   };
 
-  // Keep saved items not answered in this run, plus those still Hard/Again.
+  // Keep saved items not answered in this run, plus those still Again (or Hard on a hard-status word).
   for (const [chapter, entry] of Object.entries(savedByLesson || {})) {
     for (const item of Array.isArray(entry?.items) ? entry.items : []) {
       const key = item?.key || (item?.id ? `V:${item.id}` : '');
@@ -30,7 +31,7 @@ export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedO
     }
   }
 
-  // Add this run's distinct vocab cards whose final grade is Hard/Again.
+  // Add this run's distinct vocab cards whose final grade is Again (or Hard on a hard-status word).
   for (const item of Array.isArray(activeItems) ? activeItems : []) {
     const key = item?.key || (item?.id ? `V:${item.id}` : '');
     const isVocab = item?.type === 'vocab' || item?.book === 'vocab' || String(key).startsWith('V:');
@@ -63,7 +64,7 @@ export function persistAbandonedVocabRetries(state, studyHistory, formatItemKey,
     : state.dueReviewOriginalItems;
   const grades = getGradedOccurrences(state.sessionItems, studyHistory, formatItemKey);
   const before = loadSaved();
-  const merged = collectAbandonedVocabRetries(before, activeItems, grades, state.dueReviewEasyKeys);
+  const merged = collectAbandonedVocabRetries(before, activeItems, grades, state.dueReviewHardKeys);
   const keysEqual = (left, right) => {
     const a = (left || []).map(item => item?.key || (item?.id ? `V:${item.id}` : '')).filter(Boolean);
     const b = (right || []).map(item => item?.key || (item?.id ? `V:${item.id}` : '')).filter(Boolean);

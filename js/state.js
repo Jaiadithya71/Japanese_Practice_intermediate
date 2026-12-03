@@ -104,7 +104,7 @@ export const state = {
   dueBatchSize: '20',
   dueReviewOriginalItems: [],
   dueReviewActiveItems: [],
-  dueReviewEasyKeys: [],
+  dueReviewHardKeys: [],
   dueReviewRetryItems: [],
   dueReviewThresholdResult: null,
   dueReviewPillar: null,
