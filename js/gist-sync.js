@@ -10,7 +10,7 @@ import { updateSidebarStats, isPristinePlaceholder, prunePlaceholderStats } from
 import { encodeStats, decodeStatsText } from './stats-codec.js';
 import { getDay, loadDaylog, saveDaylog } from './daylog.js';
 import { loadAttempts, mergeAttempts, parseAttemptsText } from './reading-times.js';
-import { loadRounds, mergeRounds, parseRoundsText } from './round-log.js?v=20261207-round-log';
+import { loadRounds, mergeRounds, parseRoundsText } from './round-log.js?v=20261207-round-log2';
 
 const GIST_FILENAME = 'nihongo-n3-stats.json';
 const DAYLOG_FILENAME = 'nihongo-n3-daylog.json';

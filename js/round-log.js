@@ -71,8 +71,9 @@ export function buildRound({ id, ts, originals, occurrences, hardKeys, savedKeys
     let why;
     if (!g.length) why = 'not answered';
     else if (!belowThreshold) why = 'round passed';
-    else if (isSaved) why = g.includes(1) ? (f === 1 ? 'final Again' : 'pressed Again, then ' + gradeName(f)) : 'final Hard, in hard list';
+    else if (isSaved) why = f === 1 ? 'final Again' : (g.includes(1) ? 'pressed Again, then Hard' : 'final Hard, in hard list');
     else if (f === 2) why = 'Hard, not in hard list';
+    else if (g.includes(1)) why = 'pressed Again, then ' + gradeName(f) + ' (not saved)';
     else why = 'final ' + gradeName(f);
     words.push({ k: item.key, w: item.label || item.key, g, f, s: isSaved ? 1 : 0, h: hard.has(item.key) ? 1 : 0, why });
   }

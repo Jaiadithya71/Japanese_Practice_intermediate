@@ -30,9 +30,9 @@ import {
   createSnapshot
 } from './backup.js';
 import { showView } from './navigation.js';
-import { renderCard } from './study.js?v=20261207-againfix';
-import { loadRounds, gradeName } from './round-log.js?v=20261207-round-log';
-import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold } from './review-again-policy.js?v=20261207-againfix';
+import { renderCard } from './study.js?v=20261207-againfix2';
+import { loadRounds, gradeName } from './round-log.js?v=20261207-round-log2';
+import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold } from './review-again-policy.js?v=20261207-againfix2';
 
 // Storage Keys
 export const SETTINGS_STORAGE_KEY = 'nihongo_intermediate_settings_v1';

@@ -23,10 +23,11 @@ export function collectAgainKeys(gradedEntries) {
   return keys;
 }
 
-// A word saves when it got an Again press at any point in the round: Again
-// re-queues the card, so a finished round never ends a word on Again. A word
-// whose FINAL grade is Hard also saves, but only if it had the "hard" vocab
-// status when the session started (hardKeys).
+// Again re-queues the card, so a finished round rarely ends a word on Again.
+// A word saves when its final grade is Again, or its final grade is Hard and
+// either it got an Again press in the round (Again then Hard) or it had the
+// "hard" vocab status when the session started (hardKeys). Again then
+// Good/Easy does not save.
 export function selectReviewAgainKeys(originalKeys, finalGrades, accuracyPercent, threshold, hardKeys, againKeys) {
   const hard = hardKeys instanceof Set ? hardKeys : new Set(hardKeys || []);
   const again = againKeys instanceof Set ? againKeys : new Set(againKeys || []);
@@ -35,7 +36,7 @@ export function selectReviewAgainKeys(originalKeys, finalGrades, accuracyPercent
   if (!(Number(accuracyPercent) < limit)) return keys;
   return keys.filter(key => {
     const grade = finalGrades instanceof Map ? finalGrades.get(key) : finalGrades?.[key];
-    return again.has(key) || grade === 1 || (grade === 2 && hard.has(key));
+    return grade === 1 || (grade === 2 && (again.has(key) || hard.has(key)));
   });
 }
 
