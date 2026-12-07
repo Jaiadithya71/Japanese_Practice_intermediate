@@ -10,10 +10,12 @@ import { updateSidebarStats, isPristinePlaceholder, prunePlaceholderStats } from
 import { encodeStats, decodeStatsText } from './stats-codec.js';
 import { getDay, loadDaylog, saveDaylog } from './daylog.js';
 import { loadAttempts, mergeAttempts, parseAttemptsText } from './reading-times.js';
+import { loadRounds, mergeRounds, parseRoundsText } from './round-log.js?v=20261207-round-log';
 
 const GIST_FILENAME = 'nihongo-n3-stats.json';
 const DAYLOG_FILENAME = 'nihongo-n3-daylog.json';
 const READING_TIMES_FILENAME = 'nihongo-n3-reading-times.json';
+const ROUND_LOG_FILENAME = 'nihongo-n3-round-log.json';
 const PRESYNC_BACKUP_KEY = 'n3_presync_backup_done_v1';
 const PAT_KEY = 'n3_github_pat';
 const GIST_ID_KEY = 'n3_gist_id';
@@ -41,6 +43,7 @@ let reviewSessionActive = localStorage.getItem(ACTIVE_KEY) === '1';
 let pushPromise = null;
 let lastRemoteDaylog = null;
 let lastRemoteReadingTimes = null;
+let lastRemoteRoundLog = null;
 let changeRevision = 0;
 let homeSyncPromise = null;
 
@@ -273,6 +276,8 @@ async function getRemoteContent(pat, gistId) {
   lastRemoteDaylog = dayFile && typeof dayFile.content === 'string' && !dayFile.truncated ? dayFile.content : null;
   const rtFile = gist.files && gist.files[READING_TIMES_FILENAME];
   lastRemoteReadingTimes = rtFile && typeof rtFile.content === 'string' && !rtFile.truncated ? rtFile.content : null;
+  const rlFile = gist.files && gist.files[ROUND_LOG_FILENAME];
+  lastRemoteRoundLog = rlFile && typeof rlFile.content === 'string' && !rlFile.truncated ? rlFile.content : null;
   const file = gist.files && gist.files[GIST_FILENAME];
   if (!file) throw new Error('The progress file is missing from the Gist; nothing was written.');
   let content = file.content;
@@ -343,6 +348,7 @@ async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = chan
     await backupBeforeFirstDaylogMerge();
     mergeDaylogMax(lastRemoteDaylog);
     mergeAttempts(parseAttemptsText(lastRemoteReadingTimes));
+    mergeRounds(parseRoundsText(lastRemoteRoundLog));
     try {
       await parseRemoteStats(remoteContent);
     } catch (e) {
@@ -365,7 +371,7 @@ async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = chan
       const res = await fetch(`${API}/gists/${gistId}`, {
         method: 'PATCH',
         headers: headers(pat, true),
-        body: JSON.stringify({ files: { [GIST_FILENAME]: { content: payload }, [DAYLOG_FILENAME]: { content: JSON.stringify(loadDaylog()) }, [READING_TIMES_FILENAME]: { content: JSON.stringify(loadAttempts()) } } })
+        body: JSON.stringify({ files: { [GIST_FILENAME]: { content: payload }, [DAYLOG_FILENAME]: { content: JSON.stringify(loadDaylog()) }, [READING_TIMES_FILENAME]: { content: JSON.stringify(loadAttempts()) }, [ROUND_LOG_FILENAME]: { content: JSON.stringify(loadRounds()) } } })
       });
       if (res.ok) {
         if (revision === changeRevision) {

@@ -5,7 +5,7 @@
    ======================================================= */
 
 import { state as defaultState } from './state.js';
-import { beginGistReviewSession, endGistReviewSession } from './gist-sync.js?v=20261120-sync-retry';
+import { beginGistReviewSession, endGistReviewSession } from './gist-sync.js?v=20261207-rlog';
 import { snapToNextDueSlot } from './time.js';
 import {
   buildWordCard,

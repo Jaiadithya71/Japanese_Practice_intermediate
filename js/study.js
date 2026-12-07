@@ -1,5 +1,6 @@
 import { summarizeStudyReviewCounts } from './study-summary-metrics.js?v=20261120-summary-counts';
 import { createStudyHistory } from './study-history.js';
+import { addRound, buildRound } from './round-log.js?v=20261207-round-log';
 /* =======================================================
    NIHONGO INTERMEDIATE — study.js
    Active Recall & Omni-Review Flashcard Engine (Multi-Pillar)
@@ -48,7 +49,7 @@ function renderReviewPhase() {
 import { vocabularyLessonLabel } from './study-labels.js';
 import { updateItemStats, toggleItemHard, getItemStatus, peekItemStatus, getAllDueItems, getDueItemsCount, formatItemKey } from './srs.js?v=20261116-lag1';
 import { showView } from './navigation.js';
-import { beginGistReviewSession, endGistReviewSession } from './gist-sync.js?v=20261120-sync-retry';
+import { beginGistReviewSession, endGistReviewSession } from './gist-sync.js?v=20261207-rlog';
 
 export function startStudy(mode = 'flashcard', isDrillHard = false, origin = 'home') {
   state.homeRunQueue = [];
@@ -1145,6 +1146,40 @@ function celebrateStudyCompletion(onDone) {
   requestAnimationFrame(frame);
 }
 
+// Phone-local log of this round's per-word grades (Settings > Last review rounds).
+const loggedRoundQueues = new WeakSet();
+function logReviewRound(thresholdResult, answered, pct) {
+  try {
+    if (!thresholdResult || !answered || loggedRoundQueues.has(state.sessionItems)) return;
+    loggedRoundQueues.add(state.sessionItems);
+    const label = item => {
+      const w = item.term_ja || item.word || item.kanji || item.reading || '';
+      const r = item.reading && item.reading !== w ? ` (${item.reading})` : '';
+      const kana = item.kanaFirst ? ' [B]' : ' [A]';
+      return `${w}${r}${kana}`.trim();
+    };
+    const originals = (state.dueReviewOriginalItems || state.dueReviewActiveItems || []).map(item => ({ key: formatItemKey(item), label: label(item), chapter: item.chapter }));
+    const occurrences = (state.sessionItems || []).map(item => ({ key: formatItemKey(item), grade: studyHistory.get(state.sessionItems, item)?.grade }));
+    const chapters = [...new Set(originals.map(o => o.chapter).filter(Boolean))];
+    const now = Date.now();
+    addRound(buildRound({
+      id: 'r' + now.toString(36) + Math.random().toString(36).slice(2, 5),
+      ts: now,
+      originals,
+      occurrences,
+      hardKeys: state.dueReviewHardKeys,
+      savedKeys: new Set((state.dueReviewRetryItems || []).map(item => formatItemKey(item))),
+      belowThreshold: thresholdResult.belowThreshold,
+      threshold: thresholdResult.threshold,
+      accuracyPercent: pct,
+      answered,
+      againClicks: occurrences.filter(o => o.grade === 1).length,
+      lesson: state.savedRetryLessonId || (chapters.length <= 3 ? chapters.join(',') : chapters.length + ' lessons'),
+      part: state.savedRetryPart || ''
+    }));
+  } catch (e) { console.warn('[round-log] failed:', e); }
+}
+
 function renderStudySummary() {
   const container = document.getElementById('study-card-container');
   if (!container) { endGistReviewSession(); return; }
@@ -1154,6 +1189,7 @@ function renderStudySummary() {
   const correct = reviewMetrics.correctReviews;
   const pct = reviewMetrics.accuracyPercent;
   const thresholdResult = applyReviewAgainThreshold(answered ? pct : null);
+  logReviewRound(thresholdResult, answered, pct);
   const initialTotal = state.sessionTotalInitial || state.sessionTotal || state.sessionItems.length;
   const savedLesson = state.savedRetryLessonId;
   const retryItemsForStorage = (state.dueReviewRetryItems || []).map(item => ({ ...item, key: formatItemKey(item) }));

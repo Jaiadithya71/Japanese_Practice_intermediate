@@ -2,8 +2,8 @@
    Items reuse the grammar card renderer in study.js; progress keys G119:<n>. */
 import { state } from './state.js';
 import { peekItemStatus } from './srs.js?v=20261116-lag1';
-import { beginGistReviewSession } from './gist-sync.js?v=20261120-sync-retry';
-import { renderCard } from './study.js?v=20261207-g119';
+import { beginGistReviewSession } from './gist-sync.js?v=20261207-rlog';
+import { renderCard } from './study.js?v=20261207-rlog';
 import { showView } from './navigation.js';
 import { getReviewPhase } from './review-phase.js';
 

@@ -1,4 +1,4 @@
-import { setHomeReviewPhase } from './home.js?v=20261207-g119';
+import { setHomeReviewPhase } from './home.js?v=20261207-rlog';
 window.setHomeReviewPhase = setHomeReviewPhase;
 /* =======================================================
    NIHONGO INTERMEDIATE — main.js
@@ -9,11 +9,11 @@ import { state } from './state.js';
 import { loadAllActiveBooks } from './data-loader.js?v=20261117-ovl1';
 import { loadStats, updateSidebarStats, toggleWordHard } from './srs.js?v=20261116-lag1';
 import { showView } from './navigation.js?v=20261201-tracks3';
-import { previousStudyCard, nextStudyCard, startStudy, startLearnNew, learnGotIt, startDueReview, repeatDueReview, startOmniReview, flipCard, gradeCard, exitStudy, playCurrentCardAudio, toggleCurrentCardHard } from './study.js?v=20261207-g119';
+import { previousStudyCard, nextStudyCard, startStudy, startLearnNew, learnGotIt, startDueReview, repeatDueReview, startOmniReview, flipCard, gradeCard, exitStudy, playCurrentCardAudio, toggleCurrentCardHard } from './study.js?v=20261207-rlog';
 import { setChapterGroup, selectChapter, setVocabFilter, onVocabSearch, toggleFurigana, playAudio, onToggleHard, drillAllHardWords, toggleRevealHardWords, setWeakPointsFilter, drillVocabSelected, toggleVocabMultiSelectMode } from './vocab-browser.js?v=20261119-review-again';
-import { setHomeGroup, toggleChapterSelection, selectAllChaptersInGroup, clearChapterSelection, renderHomeView, setHomeSessionSize, setHomeStudyDirection, startSelectedLessonRun, startNextHomeBatch, renderHomeActivity, startSelectedLessonTestRun } from './home.js?v=20261207-g119';
+import { setHomeGroup, toggleChapterSelection, selectAllChaptersInGroup, clearChapterSelection, renderHomeView, setHomeSessionSize, setHomeStudyDirection, startSelectedLessonRun, startNextHomeBatch, renderHomeActivity, startSelectedLessonTestRun } from './home.js?v=20261207-rlog';
 import { openReadingLesson, closeReadingWorkspace, setReadingCategory, selectQuizOption, submitQuizAnswers, addMissedQuestionsToSRS, toggleSentenceTranslations } from './reader.js?v=20261119-review-again';
-import { scheduleGistSave, openSyncSetup, closeSyncSetup, connectGist, forceSyncNow, retryHomeSync, disconnectGist, initSyncUI } from './gist-sync.js?v=20261120-sync-retry';
+import { scheduleGistSave, openSyncSetup, closeSyncSetup, connectGist, forceSyncNow, retryHomeSync, disconnectGist, initSyncUI } from './gist-sync.js?v=20261207-rlog';
 import {
   renderKanjiView, setKanjiTab, setKanjiPart, setKanjiLesson, setKanjiFilter, onKanjiSearch,
   openKanjiModal, closeKanjiModal, toggleModalKanjiHard, drillActiveModalKanji,
@@ -45,7 +45,7 @@ import './daily.js';
 import './today.js';
 import './reading-types.js';
 import './grammar-srs.js';
-import './me-tab.js?v=20261116-lag1';
+import './me-tab.js?v=20261207-rlog';
 import './class-curriculum.js';
 import './book-platform.js';
 
@@ -242,5 +242,5 @@ import './pillar-banner.js?v=8';
 
 window.addEventListener('DOMContentLoaded', initApp);
 
-import './grammar119.js?v=20261207-g119';
+import './grammar119.js?v=20261207-rlog';
 setTimeout(() => window.renderGrammar119 && window.renderGrammar119(), 0);

@@ -30,7 +30,8 @@ import {
   createSnapshot
 } from './backup.js';
 import { showView } from './navigation.js';
-import { renderCard } from './study.js?v=20261207-g119';
+import { renderCard } from './study.js?v=20261207-rlog';
+import { loadRounds, gradeName } from './round-log.js?v=20261207-round-log';
 import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold } from './review-again-policy.js?v=20261203-again-btn';
 
 // Storage Keys
@@ -934,6 +935,30 @@ function computeReadingCpmStats() {
  * 3. Study days per week selector
  * 4. Data Management actions (Export, Import, Snapshot & Reset)
  */
+let roundLogPick = 0;      // 0 = newest
+let roundLogFilter = 'all';
+const escRL = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function roundLogCardHtml() {
+  const rounds = loadRounds().slice().reverse();
+  const head = `<div class="setting-title-row"><i class="fa-solid fa-clipboard-list" style="color:#d4af6a;"></i><div><h3>Last review rounds</h3><p>Stored on this phone and synced to your Gist. Last 5 rounds.</p></div></div>`;
+  if (!rounds.length) return `<div class="stat-card setting-section-card">${head}<p class="round-log-empty">No rounds yet. Finish a vocab review and it shows here.</p></div>`;
+  const i = Math.min(roundLogPick, rounds.length - 1);
+  const r = rounds[i];
+  const d = new Date(r.ts);
+  const when = d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const chips = rounds.map((x, n) => `<button type="button" class="round-log-chip${n === i ? ' active' : ''}" onclick="window.pickRoundLog(${n})">${escRL(new Date(x.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}${x.lesson ? ' · L' + escRL(x.lesson) : ''} · ${x.pct}%</button>`).join('');
+  const filters = ['all', 'saved', 'not'].map(f => `<button type="button" class="round-log-chip${roundLogFilter === f ? ' active' : ''}" onclick="window.filterRoundLog('${f}')">${f === 'all' ? 'All' : f === 'saved' ? 'Saved' : 'Not saved'}</button>`).join('');
+  const rows = r.words.filter(w => roundLogFilter === 'all' || (roundLogFilter === 'saved' ? w.s : !w.s)).map(w => `
+    <div class="round-log-row"><div><div class="round-log-word">${escRL(w.w)}</div><div class="round-log-seq">${w.g.length ? w.g.map(gradeName).join(' → ') : 'not answered'}</div></div>
+    <div class="round-log-res"><b class="${w.s ? 'rl-saved' : 'rl-not'}">${w.s ? 'saved' : 'not saved'}</b><span>${escRL(w.why)}</span></div></div>`).join('');
+  return `<div class="stat-card setting-section-card">${head}
+    <div class="round-log-chips">${chips}</div>
+    <div class="round-log-sum">${escRL(when)} · ${r.cards} cards · ${r.again} Again clicks · ${r.pct}% ${r.below ? 'below' : 'at or above'} ${r.threshold}% → saved ${r.saved}${r.part ? ' · part ' + escRL(r.part) : ''}</div>
+    <div class="round-log-chips">${filters}</div>${rows || '<p class="round-log-empty">No words in this filter.</p>'}</div>`;
+}
+export function pickRoundLog(n) { roundLogPick = Number(n) || 0; renderSettingsSegment(); }
+export function filterRoundLog(f) { roundLogFilter = f; renderSettingsSegment(); }
+
 export function renderSettingsSegment() {
   if (typeof document === 'undefined') return;
 
@@ -1032,6 +1057,8 @@ export function renderSettingsSegment() {
           <span><input type="number" id="me-setting-review-again-threshold" min="0" max="100" step="1" value="${reviewAgainThreshold}" onchange="window.onReviewAgainThresholdChange(this.value)"> %</span>
         </label>
       </div>
+
+      ${roundLogCardHtml()}
 
       <!-- 4. Data Management Actions -->
       <div class="stat-card setting-section-card">
@@ -1857,6 +1884,8 @@ if (typeof window !== 'undefined') {
   window.onPaceProfileChange = onPaceProfileChange;
   window.onStudyDaysChange = onStudyDaysChange;
   window.onReviewAgainThresholdChange = onReviewAgainThresholdChange;
+  window.pickRoundLog = pickRoundLog;
+  window.filterRoundLog = filterRoundLog;
   window.exportBackupJson = exportBackupJson;
   window.triggerImportBackup = triggerImportBackup;
   window.handleBackupFileSelected = handleBackupFileSelected;
