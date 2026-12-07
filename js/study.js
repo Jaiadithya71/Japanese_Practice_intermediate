@@ -512,6 +512,13 @@ export function renderCard() {
   meaning.appendChild(line);
 }
 
+// Romaji for the Grammar 119 pattern line (kanji use their ruby reading).
+function g119PatternRomajiHtml(item) {
+  const kana = String(item.pattern_ruby || '').replace(/<ruby>[^<]*<rt>([^<]*)<\/rt><\/ruby>/g, '$1').replace(/<[^>]+>/g, '');
+  const r = kana.split(/([①②③④⑤])/).map(p => /^[①②③④⑤]$/.test(p) ? p : kanaToRomaji(p)).join('').replace(/\s*\(/g, ' (');
+  return r ? `<div class="card-romaji g119-pattern-romaji" style="font-size:.95rem;font-weight:500;color:var(--text-muted);letter-spacing:.03em;text-align:center">${r.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : '';
+}
+
 function renderCardContent() {
   if (state.sessionIdx >= state.sessionItems.length) {
     renderStudySummary();
@@ -579,7 +586,7 @@ function renderCardContent() {
     const enFront = !quiz && item.g119 && item.enFirst && !state.cardFlipped;
     termEl.innerHTML = enFront
       ? `<div style="font-size:1.45rem;line-height:1.5;text-align:center;font-family:var(--font-main,inherit)">${item.meaning_en || ''}</div><div style="margin-top:.5rem;text-align:center"><span class="badge badge-cyan" style="font-size:.78rem">English → pattern</span></div>`
-      : `<div style="font-size:1.2rem;line-height:1.7;text-align:left">${quiz ? item.prompt : (item.pattern_ruby || item.pattern || '')}</div>`;
+      : `<div style="font-size:1.2rem;line-height:1.7;text-align:left">${quiz ? item.prompt : (item.pattern_ruby || item.pattern || '')}</div>${(!quiz && item.g119) ? g119PatternRomajiHtml(item) : ''}`;
     meaningEl.style.color = 'var(--text)';
     if (!state.cardFlipped) {
       meaningEl.innerHTML = enFront

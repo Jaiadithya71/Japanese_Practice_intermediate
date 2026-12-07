@@ -241,3 +241,4 @@ body.hide-furigana #view-study .review-learning rt { visibility:visible; }
 }
 /* Grammar pattern furigana stays visible on the front too (his ask). */
 #view-study.g119-layout.test-action-layout.test-front-layout .review-testing .card-term-large rt { visibility:visible!important; }
+#view-study .g119-pattern-romaji{margin-top:.15rem}

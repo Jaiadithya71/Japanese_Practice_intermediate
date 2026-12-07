@@ -8,7 +8,7 @@
 import { state } from './state.js';
 import { peekItemStatus } from './srs.js?v=20261207-g119';
 import { beginGistReviewSession } from './gist-sync.js?v=20261207-rlog';
-import { renderCard } from './study.js?v=20261207-g119';
+import { renderCard } from './study.js?v=20261207-g119c';
 import { showView } from './navigation.js';
 import { getReviewPhase } from './review-phase.js';
 

@@ -30,7 +30,7 @@ import {
   createSnapshot
 } from './backup.js';
 import { showView } from './navigation.js';
-import { renderCard } from './study.js?v=20261207-g119';
+import { renderCard } from './study.js?v=20261207-g119c';
 import { loadRounds, gradeName } from './round-log.js?v=20261207-round-log';
 import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold } from './review-again-policy.js?v=20261203-again-btn';
 
