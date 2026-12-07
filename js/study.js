@@ -586,7 +586,7 @@ function renderCardContent() {
     const enFront = !quiz && item.g119 && item.enFirst && !state.cardFlipped;
     termEl.innerHTML = enFront
       ? `<div style="font-size:1.45rem;line-height:1.5;text-align:center;font-family:var(--font-main,inherit)">${item.meaning_en || ''}</div><div style="margin-top:.5rem;text-align:center"><span class="badge badge-cyan" style="font-size:.78rem">English → pattern</span></div>`
-      : `<div style="font-size:1.2rem;line-height:1.7;text-align:left">${quiz ? item.prompt : (item.pattern_ruby || item.pattern || '')}</div>${(!quiz && item.g119) ? g119PatternRomajiHtml(item) : ''}`;
+      : `<div style="font-size:1.2rem;line-height:1.7;text-align:left">${quiz ? item.prompt : (item.pattern_ruby || item.pattern || '')}</div>${(!quiz && item.g119 && state.cardFlipped) ? g119PatternRomajiHtml(item) : ''}`;
     meaningEl.style.color = 'var(--text)';
     if (!state.cardFlipped) {
       meaningEl.innerHTML = enFront
