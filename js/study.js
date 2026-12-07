@@ -11,7 +11,7 @@ import { kanjiReviewPlan } from './kanji-review-options.js';
 import { renderVocabularyKanjiBreakdown } from './vocab-kanji-breakdown.js?v=20261207-g119';
 import { initialReviewPhase, canGradeReview, getReviewPhase } from './review-phase.js';
 import { snapshotDueReviewItems, repeatDueReviewItems } from './due-review-session.js?v=20261119-review-again';
-import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold, selectReviewAgainItems } from './review-again-policy.js?v=20261203-again-btn';
+import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold, selectReviewAgainItems } from './review-again-policy.js?v=20261207-againfix';
 import { loadSavedReviewAgainByLesson, saveReviewAgainForLesson, clearReviewAgainForLesson } from './review-again-by-lesson.js?v=20261120-retry-by-lesson';
 import { persistAbandonedVocabRetries, resetStudySessionState } from './abandoned-review-retries.js?v=20261207-g119';
 

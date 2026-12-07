@@ -5,7 +5,7 @@
 
 import { state } from './state.js';
 import { peekWordStatus, toggleWordHard, updateSidebarStats } from './srs.js?v=20261207-g119';
-import { startStudy } from './study.js?v=20261207-g119c';
+import { startStudy } from './study.js?v=20261207-againfix';
 
 function groupKeys() {
   const isChar = state.activeChapterGroup !== 'topic';
