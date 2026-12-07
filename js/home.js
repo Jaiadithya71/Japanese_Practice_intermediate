@@ -508,6 +508,12 @@ export function renderHomeVocabStatus() {
       const st = peekItemStatus(homeWordStatusKey(w.id, dir));
       c[st === 'mastered' || st === 'hard' || st === 'learning' ? st : 'unseen']++;
     }
+    // Grammar 119 is folded into the same row (A counts grammar A, B counts grammar B).
+    if (window.g119StatusCounts) {
+      const g = window.g119StatusCounts(id);
+      total += g.total;
+      for (const k of ['mastered', 'learning', 'hard', 'unseen']) c[k] += g[k];
+    }
     const pct = n => (total ? (n / total) * 100 : 0).toFixed(2);
     const seg = k => `<span class="hvs-seg hvs-${k}" style="width:${pct(c[k])}%"></span>`;
     return `<div class="hvs-row" aria-label="${label}: ${c.mastered} mastered, ${c.learning} learning, ${c.hard} hard, ${c.unseen} new of ${total}">
@@ -515,17 +521,7 @@ export function renderHomeVocabStatus() {
       <div class="hvs-main"><div class="hvs-bar">${seg('mastered')}${seg('learning')}${seg('hard')}</div>
       <div class="hvs-counts"><span class="hvs-mastered"><b>${c.mastered}</b> mastered</span><span class="hvs-learning"><b>${c.learning}</b> learning</span><span class="hvs-hard"><b>${c.hard}</b> hard</span><span class="hvs-unseen"><b>${c.unseen}</b> new</span></div></div>
     </div>`;
-  }).join('') + (window.g119StatusCounts ? [['A', 'Grammar A'], ['B', 'Grammar B']].map(([part, label]) => {
-    const c = window.g119StatusCounts(part);
-    const total = c.total;
-    const pct = n => (total ? (n / total) * 100 : 0).toFixed(2);
-    const seg = k => `<span class="hvs-seg hvs-${k}" style="width:${pct(c[k])}%"></span>`;
-    return `<div class="hvs-row hvs-row-g" aria-label="${label}: ${c.mastered} mastered, ${c.learning} learning, ${c.hard} hard, ${c.unseen} new of ${total}">
-      <div class="hvs-label">${label}</div>
-      <div class="hvs-main"><div class="hvs-bar">${seg('mastered')}${seg('learning')}${seg('hard')}</div>
-      <div class="hvs-counts"><span class="hvs-mastered"><b>${c.mastered}</b> mastered</span><span class="hvs-learning"><b>${c.learning}</b> learning</span><span class="hvs-hard"><b>${c.hard}</b> hard</span><span class="hvs-unseen"><b>${c.unseen}</b> new</span></div></div>
-    </div>`;
-  }).join('') : '');
+  }).join('');
 }
 
 /* =======================================================
