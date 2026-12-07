@@ -487,3 +487,8 @@
 .home-run-settings .home-run-check input[type="checkbox"]:checked::before{transform:scale(1)}
 .home-run-settings .home-run-check input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .home-run-settings .home-run-check:has(input:checked){border-color:var(--accent-glow);background:var(--accent-light);color:var(--text)}
+
+/* Grammar set tiles (G1-G4) inside the words lesson picker */
+.g119-tile .home-lesson-tile-num { color: #a78bfa; }
+.g119-tile.selected { background: rgba(139,92,246,.14); border-color: #8b5cf6; box-shadow: 0 0 0 1px rgba(139,92,246,.12); }
+.g119-tile.selected .home-lesson-tile-num { color: #a78bfa; }

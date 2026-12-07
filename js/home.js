@@ -287,6 +287,8 @@ export function renderLessonGrid() {
     homeTileEls.set(chId, { tile, segA: segs[0], segB: segs[1], countEl: tile.querySelector('.home-lesson-tile-count') });
     container.appendChild(tile);
   });
+  // Grammar set tiles (G1-G4) live in this same grid, after the lesson tiles.
+  if (window.renderGrammar119) window.renderGrammar119();
   updateHomeLessonControls();
 }
 
@@ -346,22 +348,30 @@ function updateHomeLessonControls() {
     wordCount = selKeys.reduce((sum, selKey) => sum + homeChapterWords(String(selKey).split('|')[0]).length, 0);
   }
   const lessonCount = new Set(selKeys.map(k => String(k).split('|')[0])).size;
-  const summary = document.getElementById('home-lessons-count');
-  if (summary) summary.textContent = lessonCount
+  const gSel = typeof window.g119HasSelection === 'function' && window.g119HasSelection();
+  const gSuffix = gSel && typeof window.g119SummarySuffix === 'function' ? window.g119SummarySuffix() : '';
+  const base = lessonCount
     ? `${lessonCount} lesson${lessonCount === 1 ? '' : 's'} selected · ${wordCount.toLocaleString()} words in pool`
-    : '0 lessons selected';
+    : '';
+  const summary = document.getElementById('home-lessons-count');
+  if (summary) summary.textContent = [base, gSuffix].filter(Boolean).join(' + ') || '0 lessons selected';
   const size = document.querySelector('[aria-label="Session size"]');
   if (size) size.value = homeRunSize();
   const direction = document.querySelector('[aria-label="Study direction"]');
   if (direction) direction.value = state.studyDirection;
   const topic = document.getElementById('home-tab-topic');
   if (topic) topic.textContent = `Topics · ${Object.keys(state.vocabDB).filter(k => /^\d+$/.test(k) || k.startsWith('part2_')).length || 38}`;
-  const canStart = selKeys.length > 0;
+  const canStart = selKeys.length > 0 || gSel;
   const flashcards = document.getElementById('btn-start-selected-study');
   const tests = document.getElementById('btn-start-selected-test');
   if (flashcards) flashcards.disabled = !canStart;
-  if (tests) tests.disabled = !canStart;
+  // Multiple Choice is words-only for now (grammar MC held per his "Later").
+  if (tests) {
+    tests.disabled = !selKeys.length || gSel;
+    tests.title = gSel ? 'Multiple Choice covers words only. Clear the grammar sets to use it.' : '';
+  }
 }
+if (typeof window !== 'undefined') window.__homeUpdateControls = updateHomeLessonControls;
 
 export function startSelectedLessonTestRun() {
   const selected = new Set(homeActiveGroupSelKeys());
@@ -401,9 +411,13 @@ function startHomeBatch() {
   renderCard();
 }
 
-export function startSelectedLessonRun() {
+export async function startSelectedLessonRun() {
   const chapters = homeActiveGroupSelKeys();
-  if (!chapters.length) { alert('Select at least one lesson first.'); return; }
+  const gItems = (typeof window.g119SelectedItems === 'function') ? await window.g119SelectedItems() : [];
+  if (!chapters.length) {
+    if (gItems.length) { startGrammar119Items(gItems); return; }
+    alert('Select at least one lesson first.'); return;
+  }
   const pool = [];
   const seenKeys = new Set();
   for (const selKey of chapters) {
@@ -417,10 +431,18 @@ export function startSelectedLessonRun() {
       pool.push({ ...word, type: 'vocab', key, book: 'vocab', kanaFirst });
     }
   }
+  pool.push(...gItems);
   if (!pool.length) { alert('No vocabulary items found in this selection.'); return; }
   pool.sort(() => Math.random() - 0.5);
   state.homeRunBatchSize = homeRunSize();
   state.homeRunQueue = pool;
+  startHomeBatch();
+}
+
+function startGrammar119Items(items) {
+  items.sort(() => Math.random() - 0.5);
+  state.homeRunBatchSize = 'all';
+  state.homeRunQueue = items;
   startHomeBatch();
 }
 
