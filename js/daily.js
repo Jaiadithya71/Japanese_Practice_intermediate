@@ -15,7 +15,7 @@ import {
   getItemStats,
   getItemStatus,
   isCatchUpMode
-} from './srs.js?v=20261116-lag1';
+} from './srs.js?v=20261207-g119';
 import { CHUNK_KANJI } from './kanji-runner.js';
 import {
   BACKLOG_THRESHOLD,

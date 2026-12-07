@@ -20,7 +20,7 @@ import {
   getPillarFromKey,
   saveStats,
   updateSidebarStats
-} from './srs.js?v=20261116-lag1';
+} from './srs.js?v=20261207-g119';
 import { getHeatmap30, getCurrentStreak, loadDaylog } from './daylog.js';
 import { loadAttempts } from './reading-times.js';
 import {
@@ -30,7 +30,7 @@ import {
   createSnapshot
 } from './backup.js';
 import { showView } from './navigation.js';
-import { renderCard } from './study.js?v=20261207-rlog';
+import { renderCard } from './study.js?v=20261207-g119';
 import { loadRounds, gradeName } from './round-log.js?v=20261207-round-log';
 import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold } from './review-again-policy.js?v=20261203-again-btn';
 
@@ -375,6 +375,7 @@ export function getWeakPoints(filter = 'all', statsObj = null) {
     const s = stats[key];
     if (!isItemWeak(s)) continue;
 
+    if (key.startsWith('G119:')) continue;
     const itemPillar = getPillarFromKey(key);
     if (filter !== 'all' && itemPillar !== filter) continue;
 
@@ -879,7 +880,7 @@ function computePillarMasteryCounts() {
   const stats = state.stats || {};
   for (const key in stats) {
     const s = stats[key];
-    const pillar = getPillarFromKey(key);
+    const pillar = key.startsWith('G119:') ? 'grammar' : getPillarFromKey(key);
     if (!result[pillar]) continue;
 
     const st = peekItemStatus(key);
@@ -1762,7 +1763,7 @@ export function renderProgressSegment() {
   // ---- C. Coverage of the books ----
   const startedByPillar = { vocab: 0, kanji: 0, grammar: 0, reading: 0 };
   for (const key in stats) {
-    const pillar = getPillarFromKey(key);
+    const pillar = key.startsWith('G119:') ? 'grammar' : getPillarFromKey(key);
     if (!startedByPillar.hasOwnProperty(pillar)) continue;
     const s = stats[key];
     if (key.startsWith('RP:')) {

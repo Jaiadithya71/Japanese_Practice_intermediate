@@ -6,8 +6,8 @@ import { getReviewPhase, setReviewPhasePreference } from './review-phase.js';
    ======================================================= */
 
 import { state } from './state.js';
-import { peekItemStatus, getDueItemsCount, getVocabDueSummary } from './srs.js?v=20261116-lag1';
-import { startStudy, renderCard, startDueReview, startSavedReviewAgain, startSavedReviewAgainAll, startSavedReviewAgainSelected } from './study.js?v=20261207-rlog';
+import { peekItemStatus, getDueItemsCount, getVocabDueSummary, reviewPartOfKey } from './srs.js?v=20261207-g119';
+import { startStudy, renderCard, startDueReview, startSavedReviewAgain, startSavedReviewAgainAll, startSavedReviewAgainSelected } from './study.js?v=20261207-g119';
 import { loadSavedReviewAgainByLesson } from './review-again-by-lesson.js?v=20261120-retry-by-lesson';
 import { grammarSections } from './grammar-lessons.js';
 import { getAllAvailableTests, startTestSession } from './test.js?v=20261202-class-tests';
@@ -515,7 +515,17 @@ export function renderHomeVocabStatus() {
       <div class="hvs-main"><div class="hvs-bar">${seg('mastered')}${seg('learning')}${seg('hard')}</div>
       <div class="hvs-counts"><span class="hvs-mastered"><b>${c.mastered}</b> mastered</span><span class="hvs-learning"><b>${c.learning}</b> learning</span><span class="hvs-hard"><b>${c.hard}</b> hard</span><span class="hvs-unseen"><b>${c.unseen}</b> new</span></div></div>
     </div>`;
-  }).join('');
+  }).join('') + (window.g119StatusCounts ? [['A', 'Grammar A'], ['B', 'Grammar B']].map(([part, label]) => {
+    const c = window.g119StatusCounts(part);
+    const total = c.total;
+    const pct = n => (total ? (n / total) * 100 : 0).toFixed(2);
+    const seg = k => `<span class="hvs-seg hvs-${k}" style="width:${pct(c[k])}%"></span>`;
+    return `<div class="hvs-row hvs-row-g" aria-label="${label}: ${c.mastered} mastered, ${c.learning} learning, ${c.hard} hard, ${c.unseen} new of ${total}">
+      <div class="hvs-label">${label}</div>
+      <div class="hvs-main"><div class="hvs-bar">${seg('mastered')}${seg('learning')}${seg('hard')}</div>
+      <div class="hvs-counts"><span class="hvs-mastered"><b>${c.mastered}</b> mastered</span><span class="hvs-learning"><b>${c.learning}</b> learning</span><span class="hvs-hard"><b>${c.hard}</b> hard</span><span class="hvs-unseen"><b>${c.unseen}</b> new</span></div></div>
+    </div>`;
+  }).join('') : '');
 }
 
 /* =======================================================
@@ -598,7 +608,7 @@ export function renderHomeReviewDue() {
 
   // Per-lesson due counts, computed once for the bar and the grid. Vocab
   // chapters 31-55 (K1-K25) also count kanji-pillar due for their kanji lesson.
-  const keys = chapterKeysForGroup();
+  const keys = [...chapterKeysForGroup(), ...(window.g119ChapterIds ? window.g119ChapterIds() : [])];
   const dueMap = {};
   for (const chId of keys) {
     const n = Number(chId);
@@ -670,7 +680,7 @@ export function renderHomeReviewDue() {
     const due = dueMap[chId];
     const isSel = sel.has(chId);
     if (!due) continue; // box lists only lessons with due cards; picked lessons with 0 left were already unpicked above
-    const label = chId.startsWith('part2_') ? 'C' + Number(chId.slice(6))
+    const label = /^G\d/.test(chId) ? chId : chId.startsWith('part2_') ? 'C' + Number(chId.slice(6))
       : (n > 30 ? 'K' + (n - 30) : (n > 21 ? 'R' + (n - 21) : String(n)));
     const topic = (state.chapterMetadata[chId] || {}).topic_en || '';
     const cls = 'due-chip' + (isSel ? ' selected' : '') + (due ? ' has-due' : ' no-due');
@@ -685,9 +695,7 @@ const HRA_OPEN_KEY = 'n3_home_review_again_open';
 // shapes (collocations, :rev) belong to neither and count toward both views.
 function hraPartMatch(key, part) {
   if (part !== 'A' && part !== 'B') return true;
-  const isV = key.startsWith('V:') && !key.endsWith(':rev');
-  const isB = isV && key.endsWith(':kana');
-  return part === 'A' ? (isV && !isB) : isB;
+  return reviewPartOfKey(key) === part;
 }
 
 const hraSelected = new Set(); // 'chapter|A' / 'chapter|B', cleared on collapse and after a round
@@ -777,7 +785,7 @@ export function renderHomeSavedReviewAgain() {
   };
   for (const [chapter, entry] of entries) {
     const n = Number(chapter);
-    const label = chapter.startsWith('part2_') ? 'C' + Number(chapter.slice(6))
+    const label = /^G\d/.test(chapter) ? chapter : chapter.startsWith('part2_') ? 'C' + Number(chapter.slice(6))
       : n > 30 ? 'K' + (n - 30) : n > 21 ? 'R' + (n - 21) : String(n || chapter);
     const a = dueA.get(String(chapter)) || 0;
     const b = dueB.get(String(chapter)) || 0;
@@ -816,7 +824,7 @@ export function renderHomeSavedReviewAgain() {
   }
   const hint = document.createElement('p');
   hint.className = 'hrd-grid-hint';
-  hint.textContent = 'A = kanji front, B = kana front. Tap boxes to pick what to retry, then Start selected. With nothing picked the gold button retries everything.';
+  hint.textContent = 'A = kanji or pattern front, B = kana or English front. Tap boxes to pick what to retry, then Start selected. With nothing picked the gold button retries everything.';
   list.append(hint);
 }
 
@@ -851,3 +859,5 @@ export function startHomeDueReview() {
   startDueReview(HRD_PILLAR, filter || new Set(), homeReviewPartOpts());
 }
 if (typeof window !== 'undefined') window.startHomeDueReview = startHomeDueReview;
+
+if (typeof window !== 'undefined') window.__homeRefreshG119 = () => { try { renderHomeVocabStatus(); renderHomeReviewDue(); renderHomeSavedReviewAgain(); } catch (_) {} };

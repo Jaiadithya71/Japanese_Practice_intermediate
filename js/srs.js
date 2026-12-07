@@ -125,11 +125,23 @@ export function snapToNextDueSlot(ms) {
  */
 export function getPillarFromKey(key) {
   if (!key || typeof key !== 'string') return 'other';
-  if (key.startsWith('V:') || key.startsWith('VC:')) return 'vocab';
+  if (key.startsWith('V:') || key.startsWith('VC:') || key.startsWith('G119:')) return 'vocab';
   if (key.startsWith('K:') || key.startsWith('K_EX:') || key.startsWith('KWR:') || key.startsWith('KWW:') || key.startsWith('KWM:') || key.startsWith('KWK:')) return 'kanji';
   if (key.startsWith('G:') || key.startsWith('GD:') || key.startsWith('GS:') || key.startsWith('GT:') || key.startsWith('GC:') || key.startsWith('GM:')) return 'grammar';
   if (key.startsWith('R_Q:') || key.startsWith('R_P:') || key.startsWith('RP:') || key.startsWith('RW:')) return 'reading';
   return 'other';
+}
+
+/**
+ * Review part of a word-pillar key: 'A' (kanji/pattern front), 'B' (kana /
+ * English front) or null for shapes that belong to neither (VC:, :rev).
+ * Grammar 119 points: G119:<n> is A, G119:<n>:en is B.
+ */
+export function reviewPartOfKey(key) {
+  key = String(key || '');
+  if (key.startsWith('G119:')) return key.endsWith(':en') ? 'B' : 'A';
+  if (key.startsWith('V:') && !key.endsWith(':rev')) return key.endsWith(':kana') ? 'B' : 'A';
+  return null;
 }
 
 /**
@@ -597,9 +609,7 @@ function vocabWordForId(id) {
 
 function matchesReviewPart(key, part) {
   if (part !== 'A' && part !== 'B') return true;
-  const word = key.startsWith('V:') && !key.endsWith(':rev');
-  const kana = word && key.endsWith(':kana');
-  return part === 'A' ? word && !kana : kana;
+  return reviewPartOfKey(key) === part;
 }
 
 // One live pass for Home's total and all lesson chips, even with the grid closed.
@@ -648,10 +658,7 @@ export function getDueItemsCount(pillar = 'all', chapterFilter = null, options =
     // (V:<id>:kana). Other key shapes (VC: collocations, V:<id>:rev) are in
     // neither A nor B; Both passes no options.part and keeps everything.
     if (options.part === 'A' || options.part === 'B') {
-      const isVWord = key.startsWith('V:') && !key.endsWith(':rev');
-      const isB = isVWord && key.endsWith(':kana');
-      if (options.part === 'A' && (!isVWord || isB)) continue;
-      if (options.part === 'B' && !isB) continue;
+      if (reviewPartOfKey(key) !== options.part) continue;
     }
 
     if (filterSet && filterSet.size > 0) {
@@ -776,6 +783,13 @@ export function resolveItemForKey(key, stats) {
     const w = vocabWordForId(id);
     if (w) return { ...w, type: 'vocab', key, book: 'vocab', stats, facet, pillar, kanaFirst };
     return { id, key, type: 'vocab', book: 'vocab', stats, facet, pillar, kanaFirst };
+  }
+
+  if (facet === 'G119') {
+    const base = (typeof window !== 'undefined' && typeof window.g119ItemForKey === 'function') ? window.g119ItemForKey(key) : null;
+    const m = /^G119:(\d+)/.exec(key);
+    const fallback = { id: key, key, type: 'grammar', book: 'grammar', g119: true, chapter: m ? `G${Math.min(4, Math.ceil(Number(m[1]) / 30))}` : undefined, kanaFirst: key.endsWith(':en'), enFirst: key.endsWith(':en') };
+    return { ...(base || fallback), stats, facet, pillar };
   }
 
   if (facet === 'VC') {
@@ -984,10 +998,7 @@ export function getAllDueItems(pillar = 'all', limit = 20, chapterFilter = null,
     // Home Review due A/B switch: see getDueItemsCount. Must stay in step so
     // the count on the bar equals the cards Start serves.
     if (options.part === 'A' || options.part === 'B') {
-      const isVWord = key.startsWith('V:') && !key.endsWith(':rev');
-      const isB = isVWord && key.endsWith(':kana');
-      if (options.part === 'A' && (!isVWord || isB)) continue;
-      if (options.part === 'B' && !isB) continue;
+      if (reviewPartOfKey(key) !== options.part) continue;
     }
 
     const resolved = resolveItemForKey(key, s);

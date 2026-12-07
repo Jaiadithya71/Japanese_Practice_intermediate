@@ -34,7 +34,7 @@ export function collectAbandonedVocabRetries(savedByLesson, activeItems, gradedO
   // Add this run's distinct vocab cards whose final grade is Again (or Hard on a hard-status word).
   for (const item of Array.isArray(activeItems) ? activeItems : []) {
     const key = item?.key || (item?.id ? `V:${item.id}` : '');
-    const isVocab = item?.type === 'vocab' || item?.book === 'vocab' || String(key).startsWith('V:');
+    const isVocab = item?.type === 'vocab' || item?.book === 'vocab' || String(key).startsWith('V:') || String(key).startsWith('G119:');
     const grade = finalGrades.get(key);
     if (isVocab && keepGrade(key, grade)) add(item?.chapter, item);
   }

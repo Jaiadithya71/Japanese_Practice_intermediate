@@ -12,12 +12,12 @@
 import { state } from './state.js';
 import { startTestSession } from './test.js?v=20261202-class-tests';
 import { beginGistReviewSession } from './gist-sync.js?v=20261207-rlog';
-import { getKanjiStatus, peekKanjiStatus, toggleKanjiHard, updateItemStats, getItemStatus, peekItemStatus } from './srs.js?v=20261116-lag1';
-import { startStudy, renderCard } from './study.js?v=20261207-rlog';
+import { getKanjiStatus, peekKanjiStatus, toggleKanjiHard, updateItemStats, getItemStatus, peekItemStatus } from './srs.js?v=20261207-g119';
+import { startStudy, renderCard } from './study.js?v=20261207-g119';
 import { showView } from './navigation.js';
 import { getKanjiBreakdownPills, generateDistractors } from './kanji-words.js';
 import { pickDistractors } from './distractors.js?v=20261104-options2';
-import { vocabularyKanjiMeanings } from './vocab-kanji-breakdown.js';
+import { vocabularyKanjiMeanings } from './vocab-kanji-breakdown.js?v=20261207-g119';
 import { getDay, getHeatmap30, getCurrentStreak } from './daylog.js';
 import { istDateKey } from './time.js';
 import { renderHeatmapGridHtml } from './today.js';

@@ -230,3 +230,12 @@ body.hide-furigana #view-study .review-learning rt { visibility:visible; }
   #view-study .study-summary-card { flex:none; margin:auto 0; }
 }
 .vocab-kanji-source a { color:#8290a7; text-decoration:none; border-bottom:1px dotted rgba(130,144,167,.5); }
+
+/* Grammar 119 cards carry pattern, connection, example, English and kanji chips:
+   give the card more of the screen than a word card (grade buttons shrink). */
+@media(max-width:600px) {
+  #view-study.test-action-layout.g119-layout .flashcard-stage:has(.review-testing) { height:clamp(320px,52dvh,440px)!important; }
+  #view-study.test-action-layout.g119-layout .grade-controls { min-height:118px; }
+  #view-study.test-action-layout.g119-layout .btn-grade { min-height:52px!important; }
+  #view-study.g119-layout .flashcard-body .vocab-kanji-breakdown { margin-top:6px; }
+}

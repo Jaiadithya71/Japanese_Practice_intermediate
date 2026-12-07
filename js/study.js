@@ -8,12 +8,12 @@ import { addRound, buildRound } from './round-log.js?v=20261207-round-log';
 
 import { state } from './state.js';
 import { kanjiReviewPlan } from './kanji-review-options.js';
-import { renderVocabularyKanjiBreakdown } from './vocab-kanji-breakdown.js';
+import { renderVocabularyKanjiBreakdown } from './vocab-kanji-breakdown.js?v=20261207-g119';
 import { initialReviewPhase, canGradeReview, getReviewPhase } from './review-phase.js';
 import { snapshotDueReviewItems, repeatDueReviewItems } from './due-review-session.js?v=20261119-review-again';
 import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold, selectReviewAgainItems } from './review-again-policy.js?v=20261203-again-btn';
 import { loadSavedReviewAgainByLesson, saveReviewAgainForLesson, clearReviewAgainForLesson } from './review-again-by-lesson.js?v=20261120-retry-by-lesson';
-import { persistAbandonedVocabRetries, resetStudySessionState } from './abandoned-review-retries.js?v=20261203-again-btn';
+import { persistAbandonedVocabRetries, resetStudySessionState } from './abandoned-review-retries.js?v=20261207-g119';
 
 const studyHistory = createStudyHistory();
 let reviewPhase = 'test';
@@ -47,7 +47,7 @@ function renderReviewPhase() {
 }
 
 import { vocabularyLessonLabel } from './study-labels.js';
-import { updateItemStats, toggleItemHard, getItemStatus, peekItemStatus, getAllDueItems, getDueItemsCount, formatItemKey } from './srs.js?v=20261116-lag1';
+import { updateItemStats, toggleItemHard, getItemStatus, peekItemStatus, getAllDueItems, getDueItemsCount, formatItemKey, reviewPartOfKey } from './srs.js?v=20261207-g119';
 import { showView } from './navigation.js';
 import { beginGistReviewSession, endGistReviewSession } from './gist-sync.js?v=20261207-rlog';
 
@@ -201,9 +201,7 @@ export function startSavedReviewAgain(chapterId, options = {}) {
   if (part === 'A' || part === 'B') {
     items = items.filter(item => {
       const key = item?.key || '';
-      const isV = key.startsWith('V:') && !key.endsWith(':rev');
-      const isB = isV && key.endsWith(':kana');
-      return part === 'A' ? (isV && !isB) : isB;
+      return reviewPartOfKey(key) === part;
     });
     if (!items.length) return;
   }
@@ -233,9 +231,7 @@ export function startSavedReviewAgainSelected(picks) {
     for (const item of list) {
       const key = item?.key || '';
       if (part === 'A' || part === 'B') {
-        const isV = key.startsWith('V:') && !key.endsWith(':rev');
-        const isB = isV && key.endsWith(':kana');
-        if (part === 'A' ? !(isV && !isB) : !isB) continue;
+        if (reviewPartOfKey(key) !== part) continue;
       }
       if (!key || seen.has(key)) continue;
       seen.add(key);
@@ -353,7 +349,7 @@ export function startLearnNew(unitId, count = 10) {
 export function learnGotIt() {
   const item = state.sessionItems[state.sessionIdx];
   if (!item) return;
-  if (item.learnNew && !item.learned && item.type !== 'grammar') {
+  if (item.learnNew && !item.learned && (item.type !== 'grammar' || item.g119)) {
     item.learned = true;
     reviewPhase = 'test';
     state.cardFlipped = false;
@@ -451,7 +447,7 @@ export function renderCard() {
     topAction.hidden = !learning || !item;
     // Grammar learn runs browse card by card and test at the end of the
     // group, so the action advances instead of quizzing in place.
-    topAction.textContent = item?.type === 'grammar' ? 'Next' : (item?.learnNew && !item.learned ? 'Got it, quiz me' : 'Next word');
+    topAction.textContent = item?.type === 'grammar' && !item.g119 ? 'Next' : (item?.learnNew && !item.learned ? 'Got it, quiz me' : 'Next word');
   }
   actionRow?.classList.toggle('has-learn-action', learning);
   document.getElementById('study-skip-row')?.classList.toggle('has-learn-action', learning);
@@ -462,6 +458,7 @@ export function renderCard() {
     if (hint) { hint.innerHTML = ''; hint.style.display = 'none'; }
   }
   const testLayout = !learning && state.studyMode !== 'kanji_quiz' && state.sessionIdx < state.sessionItems.length;
+  document.getElementById('view-study')?.classList.toggle('g119-layout', !!state.sessionItems[state.sessionIdx]?.g119);
   document.getElementById('view-study')?.classList.toggle('test-action-layout', testLayout);
   document.getElementById('view-study')?.classList.toggle('test-front-layout', testLayout && !state.cardFlipped);
   const gradeControls = document.getElementById('grade-controls');
@@ -504,7 +501,7 @@ export function renderCard() {
   }
   const item = state.sessionItems[state.sessionIdx];
   if (!item || !state.cardFlipped || state.studyMode === 'kanji_quiz') return;
-  const reading = item.reading || (item.type === 'kanji' ? '' : item.kana);
+  const reading = item.g119 ? item.example_kana : (item.reading || (item.type === 'kanji' ? '' : item.kana));
   const romaji = kanaToRomaji(reading || '');
   const meaning = document.getElementById('card-meaning');
   if (!romaji || !meaning) return;
@@ -576,13 +573,18 @@ function renderCardContent() {
   // Grammar patterns use their own fields, never the vocabulary fallback.
   if (item.type === 'grammar' || item.type === 'grammar_quiz') {
     if (lessonTag) lessonTag.textContent = item.sectionLabel || item.section_title || 'Grammar';
-    if (audioBtn) audioBtn.style.display = 'none';
+    if (audioBtn) audioBtn.style.display = item.g119 ? '' : 'none';
     if (exBox) exBox.style.display = 'none';
     const quiz = item.type === 'grammar_quiz';
-    termEl.innerHTML = `<div style="font-size:1.2rem;line-height:1.7;text-align:left">${quiz ? item.prompt : (item.pattern_ruby || item.pattern || '')}</div>`;
+    const enFront = !quiz && item.g119 && item.enFirst && !state.cardFlipped;
+    termEl.innerHTML = enFront
+      ? `<div style="font-size:1.45rem;line-height:1.5;text-align:center;font-family:var(--font-main,inherit)">${item.meaning_en || ''}</div><div style="margin-top:.5rem;text-align:center"><span class="badge badge-cyan" style="font-size:.78rem">English → pattern</span></div>`
+      : `<div style="font-size:1.2rem;line-height:1.7;text-align:left">${quiz ? item.prompt : (item.pattern_ruby || item.pattern || '')}</div>`;
     meaningEl.style.color = 'var(--text)';
     if (!state.cardFlipped) {
-      meaningEl.innerHTML = quiz && item.options
+      meaningEl.innerHTML = enFront
+        ? '<span style="font-size:.9rem;color:var(--text-muted)">Recall the pattern, then tap to reveal</span>'
+        : quiz && item.options
         ? `<div style="display:grid;gap:.5rem;font-size:1rem;text-align:left">${item.options.map((o,i) => `<button class="btn btn-secondary" style="text-align:left;white-space:normal" onclick="event.stopPropagation(); chooseGrammarOption(${i+1})">${i+1}. ${o}</button>`).join('')}</div>`
         : '<span style="font-size:.9rem;color:var(--text-muted)">Recall, then tap to reveal</span>';
     } else {
@@ -1062,7 +1064,7 @@ export function toggleCurrentCardHard() {
 export function playCurrentCardAudio() {
   if (state.sessionIdx >= state.sessionItems.length) return;
   const item = state.sessionItems[state.sessionIdx];
-  const text = item.reading || item.term_ja || item.word || item.question_ja;
+  const text = item.g119 ? `${String(item.pattern_plain || item.pattern || '').replace(/[～~()（）]/g, '')}。${item.example_plain || ''}` : (item.reading || item.term_ja || item.word || item.question_ja);
   if ('speechSynthesis' in window && text) {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -1153,6 +1155,7 @@ function logReviewRound(thresholdResult, answered, pct) {
     if (!thresholdResult || !answered || loggedRoundQueues.has(state.sessionItems)) return;
     loggedRoundQueues.add(state.sessionItems);
     const label = item => {
+      if (item.g119) return `${item.pattern_plain || item.pattern}${item.enFirst ? ' [B]' : ' [A]'}`;
       const w = item.term_ja || item.word || item.kanji || item.reading || '';
       const r = item.reading && item.reading !== w ? ` (${item.reading})` : '';
       const kana = item.kanaFirst ? ' [B]' : ' [A]';
@@ -1233,7 +1236,7 @@ function renderStudySummary() {
     for (const [chapter, items] of byLesson) saveReviewAgainForLesson(chapter, items);
   }
   const hasKanjiOrVocab = state.drillOrigin === 'kanji' || state.sessionItems.some(item =>
-    item.type === 'kanji' || item.type === 'kanji_word' || item.type === 'vocab' || item.book === 'vocab'
+    item.type === 'kanji' || item.type === 'kanji_word' || item.type === 'vocab' || item.book === 'vocab' || item.g119
   );
   // The header score chip lags the final grade - refresh it on the end screen.
   const chipCorrect = document.getElementById('session-correct');

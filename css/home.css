@@ -492,3 +492,4 @@
 .g119-tile .home-lesson-tile-num { color: #a78bfa; }
 .g119-tile.selected { background: rgba(139,92,246,.14); border-color: #8b5cf6; box-shadow: 0 0 0 1px rgba(139,92,246,.12); }
 .g119-tile.selected .home-lesson-tile-num { color: #a78bfa; }
+.hvs-row-g:first-of-type{} .hvs-row.hvs-row-g:nth-child(3){margin-top:.9rem;padding-top:.6rem;border-top:1px solid var(--border)}

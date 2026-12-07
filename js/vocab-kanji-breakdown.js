@@ -47,7 +47,7 @@ function buildPartsPanel(kanji) {
 
 export function renderVocabularyKanjiBreakdown(item, revealed) {
   document.getElementById('vocab-kanji-breakdown')?.remove();
-  const word = !item ? '' : item.type === 'vocab' ? item.term_ja : item.type === 'kanji_word' ? item.word : '';
+  const word = !item ? '' : item.type === 'vocab' ? item.term_ja : item.type === 'kanji_word' ? item.word : item.g119 ? `${item.pattern || ''}${item.example_ja || ''}` : '';
   if (!word || !revealed) return;
   const parts = vocabularyKanjiMeanings(word);
   const example = document.getElementById('card-example-box');
