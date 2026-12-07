@@ -239,3 +239,5 @@ body.hide-furigana #view-study .review-learning rt { visibility:visible; }
   #view-study.test-action-layout.g119-layout .btn-grade { min-height:52px!important; }
   #view-study.g119-layout .flashcard-body .vocab-kanji-breakdown { margin-top:6px; }
 }
+/* Grammar pattern furigana stays visible on the front too (his ask). */
+#view-study.g119-layout.test-action-layout.test-front-layout .review-testing .card-term-large rt { visibility:visible!important; }
