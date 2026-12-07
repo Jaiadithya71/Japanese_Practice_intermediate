@@ -1,7 +1,7 @@
 {
  "metadata": {
-  "description": "Practice questions from N3 class tests (L9-18 vocab and kanji, plus grammar D-E), with correct answers and English translations.",
-  "count": 225
+  "description": "Practice questions from N3 class tests (L9-18 vocab and kanji, plus grammar D-E and the Dec 7 Grammar Matome tests 1-5 (for star questions the answer is the word that goes in the starred blank)), with correct answers and English translations.",
+  "count": 301
  },
  "tests": [
   {
@@ -3436,6 +3436,1029 @@
       "調（しら）べる",
       "調（しら）べた",
       "調（しら）べない"
+     ],
+     "correct": 3
+    }
+   ]
+  },
+  {
+   "id": "class-grammar-matome-1",
+   "title": "文法 まとめテスト 1",
+   "title_en": "Grammar Matome Test 1",
+   "questions": [
+    {
+     "id": "class-grammar-matome-t1-01",
+     "section": "問題1",
+     "question": "軽い風邪だから、病院へ行く（ ）。",
+     "question_en": "Since it's only a mild cold, there's no need to go to the hospital.",
+     "options": [
+      "はずだ",
+      "ことはない",
+      "わけだ",
+      "しかない"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t1-02",
+     "section": "問題1",
+     "question": "空が暗くなって、雨が（ ）始めた。",
+     "question_en": "The sky got dark and it began to rain.",
+     "options": [
+      "降る",
+      "降って",
+      "降ろう",
+      "降り"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t1-03",
+     "section": "問題1",
+     "question": "近くに大学があるので、この辺りは学生（ ）アパートが多い。",
+     "question_en": "Since there's a university nearby, this area has many apartments for students.",
+     "options": [
+      "向けの",
+      "ための",
+      "という",
+      "ような"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t1-04",
+     "section": "問題1",
+     "question": "昨日の試験に合格したかどうか、（ ）しょうがない。",
+     "question_en": "I'm so worried about whether I passed yesterday's exam that I can't stand it.",
+     "options": [
+      "不安だ",
+      "不安",
+      "不安だったで",
+      "不安で"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t1-05",
+     "section": "問題1",
+     "question": "大事な試験があるから、あしたは（ ）わけにはいかない。",
+     "question_en": "I have an important exam, so I can't take tomorrow off.",
+     "options": [
+      "休んで",
+      "休み",
+      "休む",
+      "休んだ"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t1-06",
+     "section": "問題1",
+     "question": "田中「課長、この資料、確認してもらえませんか。」／課長「わかった。後で（ ）よ。」",
+     "question_en": "Tanaka: \"Section chief, could you check this document?\" / Chief: \"Okay. I'll look at it later.\"",
+     "options": [
+      "見とく",
+      "見なくちゃ",
+      "見てる",
+      "見なきゃ"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t1-07",
+     "section": "問題2 (★に入るもの)",
+     "question": "教科書を忘れてしまったので、＿＿＿ ＿＿＿ 【★】 ＿＿＿。",
+     "question_en": "I forgot my textbook, so I have no choice but to have someone show it to me.",
+     "options": [
+      "誰かに",
+      "もらう",
+      "見せて",
+      "しかない"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t1-08",
+     "section": "問題2 (★に入るもの)",
+     "question": "あとは ＿＿＿ ＿＿＿ 【★】 ＿＿＿、今日の仕事は終わりだ。",
+     "question_en": "All that's left is to make the meeting materials, and today's work is done.",
+     "options": [
+      "会議の",
+      "さえ",
+      "作れば",
+      "資料"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t1-09",
+     "section": "問題2 (★に入るもの)",
+     "question": "父「牛乳、買ってきてくれた？袋に入ってないよ。」／娘「＿＿＿ ＿＿＿ 【★】 ＿＿＿ 忘れちゃったみたい。」",
+     "question_en": "Father: \"Did you buy the milk? It's not in the bag.\" / Daughter: \"I meant to buy it properly, but I seem to have forgotten.\"",
+     "options": [
+      "ちゃんと",
+      "けど",
+      "つもりだった",
+      "買った"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t1-10",
+     "section": "問題2 (★に入るもの)",
+     "question": "大切なことは ＿＿＿ ＿＿＿ 【★】 ＿＿＿ ほうがいいですよ。",
+     "question_en": "It's better to jot down important things before you forget them.",
+     "options": [
+      "うちに",
+      "忘れない",
+      "メモ",
+      "した"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t1-11",
+     "section": "問題2 (★に入るもの)",
+     "question": "第一回の ＿＿＿ ＿＿＿ 【★】 ＿＿＿ そうだ。",
+     "question_en": "The first Olympics was reportedly held in Greece.",
+     "options": [
+      "ギリシャ",
+      "行われた",
+      "において",
+      "オリンピックは"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t1-12",
+     "section": "問題3 ふじ市からのお知らせ",
+     "question": "ふじ市が行った調査結果【①】、昨年救急車が出動した数は過去最高でした。",
+     "question_en": "According to a survey by Fuji City, the number of ambulance dispatches last year was the highest ever.",
+     "options": [
+      "になると",
+      "によると",
+      "のこと",
+      "のことだから"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t1-13",
+     "section": "問題3 ふじ市からのお知らせ",
+     "question": "少し指を切っただけで救急車を呼んだという人【②】いました。",
+     "question_en": "There were even people who called an ambulance for just a small cut on the finger.",
+     "options": [
+      "ほど",
+      "みたいに",
+      "さえ",
+      "のように"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t1-14",
+     "section": "問題3 ふじ市からのお知らせ",
+     "question": "ふじ市では、急がなくてもいい、自分で病院に行ける【③】場合は、救急車を使わないようにお願いしています。",
+     "question_en": "Fuji City asks people not to use an ambulance in cases like these, where it is not urgent and you can get to a hospital yourself.",
+     "options": [
+      "といえば",
+      "といった",
+      "というと",
+      "といったら"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t1-15",
+     "section": "問題3 ふじ市からのお知らせ",
+     "question": "本当に必要な人の所に救急車が少しでも【④】ように、ご協力をお願いします。",
+     "question_en": "Please cooperate so that ambulances can reach the people who truly need them as quickly as possible.",
+     "options": [
+      "早く病院に行ける",
+      "早く到着できる",
+      "多く運ぶことができる",
+      "多く電話をかけられる"
+     ],
+     "correct": 2
+    }
+   ]
+  },
+  {
+   "id": "class-grammar-matome-2",
+   "title": "文法 まとめテスト 2",
+   "title_en": "Grammar Matome Test 2",
+   "questions": [
+    {
+     "id": "class-grammar-matome-t2-16",
+     "section": "問題1",
+     "question": "客「すみません。注文したコーヒーはまだですか。」／店員「お待たせしております。すぐに（ ）。」",
+     "question_en": "Customer: \"Excuse me, is my coffee ready yet?\" / Clerk: \"Sorry to keep you waiting. I'll bring it right away.\"",
+     "options": [
+      "お持ちでいらっしゃいます",
+      "お持ちさせていただきます",
+      "お持ちになります",
+      "お持ちします"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t2-17",
+     "section": "問題1",
+     "question": "父と母に心（ ）プレゼントを贈った。",
+     "question_en": "I gave my parents a present made with all my heart.",
+     "options": [
+      "において",
+      "に対して",
+      "を込めて",
+      "かのように"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t2-18",
+     "section": "問題1",
+     "question": "引っ越したばかり（ ）この辺の道がわかりません。",
+     "question_en": "I just moved, so I don't know the roads around here.",
+     "options": [
+      "のようなら",
+      "というより",
+      "な反面",
+      "なものですから"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t2-19",
+     "section": "問題1",
+     "question": "このワンピースは（ ）見えるから、あまり気に入っていない。",
+     "question_en": "This dress looks cheap, so I don't like it much.",
+     "options": [
+      "安いうちに",
+      "安いがちに",
+      "安っぽく",
+      "安いそうに"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t2-20",
+     "section": "問題1",
+     "question": "お金がないのに、欲しい物は（ ）一方だ。",
+     "question_en": "Although I have no money, the things I want keep increasing.",
+     "options": [
+      "増える",
+      "増えそう",
+      "増えるの",
+      "増えない"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t2-21",
+     "section": "問題1",
+     "question": "目覚まし時計が鳴っているのに、妹はまだ（ ）としない。",
+     "question_en": "The alarm clock is ringing, but my younger sister won't even try to get up.",
+     "options": [
+      "起きない",
+      "起こう",
+      "起きた",
+      "起きよう"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t2-22",
+     "section": "問題1",
+     "question": "課長の山本は会議中なので、明日もう一度電話し（ ）。",
+     "question_en": "Section chief Yamamoto is in a meeting, so could you call again tomorrow?",
+     "options": [
+      "て申しましょうか",
+      "てくださいましょうか",
+      "ていただけますか",
+      "てもらいますか"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t2-23",
+     "section": "問題2 (★に入るもの)",
+     "question": "新しいパソコンは給料が ＿＿＿ ＿＿＿ 【★】 ＿＿＿ 買えません。",
+     "question_en": "I can't buy a new computer unless my salary comes in.",
+     "options": [
+      "から",
+      "と",
+      "入って",
+      "でない"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t2-24",
+     "section": "問題2 (★に入るもの)",
+     "question": "カードは ＿＿＿ ＿＿＿ 【★】 ＿＿＿ ので気をつけなければならない。",
+     "question_en": "Cards are convenient, but on the other hand you tend to overspend, so you have to be careful.",
+     "options": [
+      "しまう",
+      "使いすぎて",
+      "反面",
+      "便利な"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t2-25",
+     "section": "問題2 (★に入るもの)",
+     "question": "仕事が忙しくなると、部屋の ＿＿＿ ＿＿＿ 【★】 ＿＿＿。",
+     "question_en": "When work gets busy, I tend to forget about cleaning my room.",
+     "options": [
+      "忘れ",
+      "なる",
+      "掃除を",
+      "がちに"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t2-26",
+     "section": "問題2 (★に入るもの)",
+     "question": "こんなことになるなら、＿＿＿ ＿＿＿ 【★】 ＿＿＿ なかった。",
+     "question_en": "If I'd known it would come to this, I shouldn't have borrowed things from other people.",
+     "options": [
+      "物を",
+      "他人の",
+      "べきでは",
+      "借りる"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t2-27",
+     "section": "問題2 (★に入るもの)",
+     "question": "ワインを ＿＿＿ ＿＿＿ 【★】 ＿＿＿ 洗ってから捨ててください。",
+     "question_en": "After you finish drinking the wine, rinse the bottle before throwing it away.",
+     "options": [
+      "後",
+      "きった",
+      "瓶を",
+      "飲み"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t2-28",
+     "section": "問題3 さくら図書館を利用する方へ",
+     "question": "今年は昨年【①】図書館の利用者が増えました。",
+     "question_en": "This year the number of library users grew compared with last year.",
+     "options": [
+      "に比べて",
+      "によっては",
+      "としたら",
+      "といえば"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t2-29",
+     "section": "問題3 さくら図書館を利用する方へ",
+     "question": "1万人を超えましたが、返すのが遅れ【②】の方も増えています。",
+     "question_en": "It passed 10,000, but the number of people who tend to return books late is also rising.",
+     "options": [
+      "がち",
+      "てしまう",
+      "たて",
+      "そう"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t2-30",
+     "section": "問題3 さくら図書館を利用する方へ",
+     "question": "本の貸し出し期間は2週間となって【③】。",
+     "question_en": "The loan period for books is two weeks.",
+     "options": [
+      "いたします",
+      "申します",
+      "なさいます",
+      "おります"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t2-31",
+     "section": "問題3 さくら図書館を利用する方へ",
+     "question": "貸し出しの延長は、手続きをし【④】できません。",
+     "question_en": "You cannot extend a loan unless you complete the procedure first.",
+     "options": [
+      "たて",
+      "てからでないと",
+      "てから",
+      "がち"
+     ],
+     "correct": 2
+    }
+   ]
+  },
+  {
+   "id": "class-grammar-matome-3",
+   "title": "文法 まとめテスト 3",
+   "title_en": "Grammar Matome Test 3",
+   "questions": [
+    {
+     "id": "class-grammar-matome-t3-32",
+     "section": "問題1",
+     "question": "暑くてエアコンの温度を下げた。（ ）まだ暑い。",
+     "question_en": "It was hot, so I lowered the air conditioner's temperature. Even so, it's still hot.",
+     "options": [
+      "それでも",
+      "そのため",
+      "それから",
+      "すると"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t3-33",
+     "section": "問題1",
+     "question": "火事（ ）には、このドアから外へ出て階段で降りてください。",
+     "question_en": "In case of fire, please leave through this door and go down the stairs.",
+     "options": [
+      "に対する",
+      "のうち",
+      "の際",
+      "のまま"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t3-34",
+     "section": "問題1",
+     "question": "昨夜は疲れていたので、シャワーを（ ）ソファで寝てしまった。",
+     "question_en": "I was tired last night, so I fell asleep on the sofa without taking a shower.",
+     "options": [
+      "浴びるうちに",
+      "浴びなくて",
+      "浴びかけで",
+      "浴びずに"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t3-35",
+     "section": "問題1",
+     "question": "部長、香港への出張に私も（ ）もらえませんか。",
+     "question_en": "Manager, could you let me go on the business trip to Hong Kong too?",
+     "options": [
+      "行かせて",
+      "行って",
+      "行かれて",
+      "行かされて"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t3-36",
+     "section": "問題1",
+     "question": "兄「ちょっと、駅前のスーパーに行ってくるよ。」／弟「じゃ、（ ）電池も買ってきてくれない？」",
+     "question_en": "Older brother: \"I'm going to the supermarket by the station.\" / Younger brother: \"Then, while you're at it, could you buy batteries too?\"",
+     "options": [
+      "きっと",
+      "めったに",
+      "もちろん",
+      "ついでに"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t3-37",
+     "section": "問題1",
+     "question": "驚いた（ ）、中学のときのクラスメートと日本語学校で一緒になった。",
+     "question_en": "To my surprise, I ended up in the same class at Japanese school as a former junior-high classmate.",
+     "options": [
+      "ことに",
+      "わけに",
+      "はずに",
+      "ように"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t3-38",
+     "section": "問題1",
+     "question": "私も田中選手（ ）泳げるようになりたい。",
+     "question_en": "I want to be able to swim like Player Tanaka too.",
+     "options": [
+      "代わりに",
+      "の際に",
+      "のように",
+      "ついでに"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t3-39",
+     "section": "問題2 (★に入るもの)",
+     "question": "妻「クレジットカードの請求書を見た？」／夫「こんなに払うことになる ＿＿＿ ＿＿＿ 【★】 ＿＿＿。」",
+     "question_en": "Wife: \"Did you look at the credit card bill?\" / Husband: \"If I'd known I'd have to pay this much, I shouldn't have gone shopping.\"",
+     "options": [
+      "買い物を",
+      "なら",
+      "しなければ",
+      "よかった"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t3-40",
+     "section": "問題2 (★に入るもの)",
+     "question": "2年前に買ったこの服は ＿＿＿ ＿＿＿ 【★】 ＿＿＿ 少しきついかな。",
+     "question_en": "This clothing bought two years ago... it's not that I can't wear it, but it's a little tight.",
+     "options": [
+      "ない",
+      "けど",
+      "着られない",
+      "ことは"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t3-41",
+     "section": "問題2 (★に入るもの)",
+     "question": "すみません。ここは写真を ＿＿＿ ＿＿＿ 【★】 ＿＿＿ います。",
+     "question_en": "Excuse me. You are not allowed to take photos here.",
+     "options": [
+      "撮っては",
+      "なって",
+      "ことに",
+      "いけない"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t3-42",
+     "section": "問題2 (★に入るもの)",
+     "question": "息子は ＿＿＿ ＿＿＿ 【★】 ＿＿＿ 行ってしまった。",
+     "question_en": "My son went off to play, leaving his homework half done.",
+     "options": [
+      "遊びに",
+      "やりかけ",
+      "宿題を",
+      "のまま"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t3-43",
+     "section": "問題3 インターネットの掲示板の相談",
+     "question": "宝石の種類など、知れば知る【①】おもしろくなります。",
+     "question_en": "The more you learn about gems and such, the more interesting it gets.",
+     "options": [
+      "からには",
+      "うちに",
+      "ほど",
+      "代わりに"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t3-44",
+     "section": "問題3 インターネットの掲示板の相談",
+     "question": "父には「好きなことが見つかることは【②】ないことだ。がんばりなさい。」と言ってもらいました。",
+     "question_en": "My father said, \"Finding something you like is a rare thing. Do your best.\"",
+     "options": [
+      "めったに",
+      "ついでに",
+      "恐れが",
+      "もちろん"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t3-45",
+     "section": "問題3 インターネットの掲示板の相談",
+     "question": "【③】母が反対しています。",
+     "question_en": "Because of that, my mother is against it.",
+     "options": [
+      "そのため",
+      "ところが",
+      "つまり",
+      "そこで"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t3-46",
+     "section": "問題3 インターネットの掲示板の相談",
+     "question": "大学に【④】と言われました。",
+     "question_en": "I was told, \"Go on to university.\"",
+     "options": [
+      "進んだ",
+      "進ませて",
+      "進んでくれ",
+      "進んであげる"
+     ],
+     "correct": 3
+    }
+   ]
+  },
+  {
+   "id": "class-grammar-matome-4",
+   "title": "文法 まとめテスト 4",
+   "title_en": "Grammar Matome Test 4",
+   "questions": [
+    {
+     "id": "class-grammar-matome-t4-47",
+     "section": "問題1",
+     "question": "駐車場は係員の指示（ ）ご利用ください。",
+     "question_en": "Please use the parking lot following the staff's instructions.",
+     "options": [
+      "というより",
+      "をもとに",
+      "ばかりか",
+      "にしたがって"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t4-48",
+     "section": "問題1",
+     "question": "店に（ ）としたら、誰かに肩をたたかれた。",
+     "question_en": "Just as I was about to enter the shop, someone tapped me on the shoulder.",
+     "options": [
+      "入ろう",
+      "入らない",
+      "入る",
+      "入った"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t4-49",
+     "section": "問題1",
+     "question": "渋滞で車が動かない。（ ）歩いたほうが早く着くかもしれない。",
+     "question_en": "The traffic is jammed and cars aren't moving. Maybe it would be faster to walk.",
+     "options": [
+      "せっかく",
+      "どうか",
+      "もしかしたら",
+      "きっと"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t4-50",
+     "section": "問題1",
+     "question": "授業のレポートを（ ）最中なので、しゃべっている暇はない。",
+     "question_en": "I'm in the middle of writing a class report, so I have no time to chat.",
+     "options": [
+      "書いている",
+      "書く",
+      "書けば",
+      "書かれた"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t4-51",
+     "section": "問題1",
+     "question": "彼は日本の代表（ ）水泳の世界大会に出場することになった。",
+     "question_en": "He will compete in the world swimming championships as Japan's representative.",
+     "options": [
+      "ほど",
+      "のくせに",
+      "について",
+      "として"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t4-52",
+     "section": "問題1",
+     "question": "高橋「この辺りで、おいしいレストランを知ってる？」／佐藤「レストランなら、鈴木さんに（ ）いいよ。よく知ってるから。」",
+     "question_en": "Takahashi: \"Do you know a good restaurant around here?\" / Sato: \"If it's restaurants, ask Suzuki. He knows them well.\"",
+     "options": [
+      "聞こうと",
+      "聞いて",
+      "聞くのに",
+      "聞くと"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t4-53",
+     "section": "問題2 (★に入るもの)",
+     "question": "木村さん ＿＿＿ ＿＿＿ 【★】 ＿＿＿ 人はいない。",
+     "question_en": "No one knows this town as well as Mr. Kimura.",
+     "options": [
+      "知っている",
+      "この町",
+      "について",
+      "ほど"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t4-54",
+     "section": "問題2 (★に入るもの)",
+     "question": "このゲームは、＿＿＿ ＿＿＿ 【★】 ＿＿＿ そうだ。",
+     "question_en": "This game is reportedly popular not only with children but also with adults.",
+     "options": [
+      "子供",
+      "大人にも",
+      "人気がある",
+      "だけでなく"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t4-55",
+     "section": "問題2 (★に入るもの)",
+     "question": "田中「近所に料理教室ができたんだ。料理を習おうかなあ。」／小林「それはいいね。一度 ＿＿＿ ＿＿＿ 【★】 ＿＿＿？」",
+     "question_en": "Tanaka: \"A cooking class opened nearby. I'm thinking of learning to cook.\" / Kobayashi: \"Good idea. Why not join a trial class once?\"",
+     "options": [
+      "体験教室に",
+      "みたら",
+      "参加して",
+      "どう"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t4-56",
+     "section": "問題2 (★に入るもの)",
+     "question": "安くていい商品が、＿＿＿ ＿＿＿ 【★】 ＿＿＿。",
+     "question_en": "Something being cheap and good doesn't necessarily mean it will sell.",
+     "options": [
+      "かぎらない",
+      "必ずしも",
+      "とは",
+      "売れる"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t4-57",
+     "section": "問題2 (★に入るもの)",
+     "question": "チン「昨日の交流会、どうだった？」／バオ「とても楽しかったよ。チンさんも ＿＿＿ ＿＿＿ 【★】 ＿＿＿。」",
+     "question_en": "Chin: \"How was yesterday's get-together?\" / Bao: \"It was great. You should have taken part too.\"",
+     "options": [
+      "のに",
+      "すれば",
+      "参加",
+      "よかった"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t4-58",
+     "section": "問題3 天気予報",
+     "question": "台風15号の影響で今日の関東地方は、1日【①】雨が降るでしょう。",
+     "question_en": "Because of Typhoon No. 15, the Kanto region will have rain throughout the day today.",
+     "options": [
+      "にしたがい",
+      "をもとに",
+      "とともに",
+      "を通して"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t4-59",
+     "section": "問題3 天気予報",
+     "question": "台風が近づく【②】雨や風が強くなります。",
+     "question_en": "As the typhoon approaches, the rain and wind will get stronger.",
+     "options": [
+      "に代わって",
+      "につれて",
+      "ように",
+      "ついでに"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t4-60",
+     "section": "問題3 天気予報",
+     "question": "気象庁の発表によると、今晩から明日の朝【③】最も強くなるとのことです。",
+     "question_en": "According to the Meteorological Agency, it will be strongest from tonight through tomorrow morning.",
+     "options": [
+      "に比べて",
+      "ほど",
+      "にかけて",
+      "の際"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t4-61",
+     "section": "問題3 天気予報",
+     "question": "気温も上がり、【④】夏のような1日になるでしょう。",
+     "question_en": "Temperatures will also rise, making it a day just like summer.",
+     "options": [
+      "ところが",
+      "まるで",
+      "たとえ",
+      "いくら"
+     ],
+     "correct": 2
+    }
+   ]
+  },
+  {
+   "id": "class-grammar-matome-5",
+   "title": "文法 まとめテスト 5",
+   "title_en": "Grammar Matome Test 5",
+   "questions": [
+    {
+     "id": "class-grammar-matome-t5-62",
+     "section": "問題1",
+     "question": "私のアルバイトはボーナスが出るが、出る（ ）5千円だけだ。",
+     "question_en": "My part-time job gives a bonus, but even so it's only 5,000 yen.",
+     "options": [
+      "ところへ",
+      "といっても",
+      "ことから",
+      "とおりに"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t5-63",
+     "section": "問題1",
+     "question": "高橋「ウンさん、あしたの野球の試合に出てほしいんだけど、どう？」／ウン「急に試合に出るなんて（ ）よ。スポーツは苦手だから。」",
+     "question_en": "Takahashi: \"Un, I'd like you to play in tomorrow's baseball game. How about it?\" / Un: \"Playing suddenly is impossible. I'm bad at sports.\"",
+     "options": [
+      "出場する",
+      "無理だ",
+      "うれしい",
+      "予定はない"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t5-64",
+     "section": "問題1",
+     "question": "部屋で携帯を探している（ ）、母が私の携帯を持って入ってきた。",
+     "question_en": "I was looking for my phone in my room when my mother came in carrying it.",
+     "options": [
+      "にともなって",
+      "上に",
+      "ところに",
+      "とおりに"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t5-65",
+     "section": "問題1",
+     "question": "「割り勘」（ ）料金を参加者の数で割り、全員が同じ金額を払うことだ。",
+     "question_en": "\"Warikan\" means dividing the bill by the number of participants so everyone pays the same amount.",
+     "options": [
+      "によると",
+      "といっても",
+      "というのは",
+      "とすると"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t5-66",
+     "section": "問題1",
+     "question": "日本に来て、初めての冬は（ ）がつらかった。",
+     "question_en": "My first winter after coming to Japan, the cold was hard to bear.",
+     "options": [
+      "苦しさ",
+      "寒い",
+      "寒さ",
+      "苦しい"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t5-67",
+     "section": "問題1",
+     "question": "学生時代に通っていた食堂がなくなった。寂しい（ ）だ。",
+     "question_en": "The cafeteria I used to go to as a student is gone. It just keeps getting lonelier.",
+     "options": [
+      "ということ",
+      "もの",
+      "最中",
+      "一方"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t5-68",
+     "section": "問題2 (★に入るもの)",
+     "question": "海の ＿＿＿ ＿＿＿ 【★】 ＿＿＿ 釣りを始めた。",
+     "question_en": "I started fishing, prompted by moving near the sea.",
+     "options": [
+      "きっかけに",
+      "近くに",
+      "引っ越した",
+      "ことを"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t5-69",
+     "section": "問題2 (★に入るもの)",
+     "question": "高校生のときは、受験の ＿＿＿ ＿＿＿ 【★】 ＿＿＿ よく叱られた。",
+     "question_en": "In high school I was often scolded for playing games all the time because of exam stress.",
+     "options": [
+      "ばかりいた",
+      "ゲームをして",
+      "ストレスで",
+      "ので"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t5-70",
+     "section": "問題2 (★に入るもの)",
+     "question": "ふるさとを離れて ＿＿＿ ＿＿＿ 【★】 ＿＿＿ ないと気がついた。",
+     "question_en": "After leaving my hometown, I realized for the first time that no place is as beautiful as my hometown.",
+     "options": [
+      "美しい所は",
+      "はじめて",
+      "ふるさとの町",
+      "くらい"
+     ],
+     "correct": 4
+    },
+    {
+     "id": "class-grammar-matome-t5-71",
+     "section": "問題2 (★に入るもの)",
+     "question": "大勢の ＿＿＿ ＿＿＿ 【★】 ＿＿＿ 理想のリーダーだ。",
+     "question_en": "She, who is respected by many subordinates, is the ideal leader.",
+     "options": [
+      "彼女",
+      "尊敬される",
+      "こそ",
+      "部下に"
+     ],
+     "correct": 1
+    },
+    {
+     "id": "class-grammar-matome-t5-72",
+     "section": "問題2 (★に入るもの)",
+     "question": "なぜ就職しても ＿＿＿ ＿＿＿ 【★】 ＿＿＿ だろうか。",
+     "question_en": "Why do so many people quit soon even after getting a job?",
+     "options": [
+      "多いの",
+      "人が",
+      "すぐ",
+      "辞める"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t5-73",
+     "section": "問題3 「青島」についての記事",
+     "question": "猫が多い【①】「猫島」と呼ばれています。",
+     "question_en": "Because there are many cats, it is called \"Cat Island.\"",
+     "options": [
+      "といっても",
+      "ことから",
+      "ところへ",
+      "ところを"
+     ],
+     "correct": 2
+    },
+    {
+     "id": "class-grammar-matome-t5-74",
+     "section": "問題3 「青島」についての記事",
+     "question": "この島はテレビや雑誌で取り上げられたこと【②】観光客が増えましたが、問題も起きています。",
+     "question_en": "Since the island was featured on TV and in magazines, tourists increased, but problems have also arisen.",
+     "options": [
+      "に比べて",
+      "上に",
+      "をきっかけに",
+      "だらけで"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t5-75",
+     "section": "問題3 「青島」についての記事",
+     "question": "観光客が猫に餌をやりすぎて猫の健康管理が難しくなっている【③】。",
+     "question_en": "It is said that tourists overfeed the cats and managing the cats' health has become difficult.",
+     "options": [
+      "はずがありません",
+      "ことにしています",
+      "ということです",
+      "とはかぎりません"
+     ],
+     "correct": 3
+    },
+    {
+     "id": "class-grammar-matome-t5-76",
+     "section": "問題3 「青島」についての記事",
+     "question": "将来は住民が減って、猫の世話をする人がいなくなるかもしれない【④】。",
+     "question_en": "In the future the residents may decrease, and it is said there may be no one to look after the cats.",
+     "options": [
+      "ものです",
+      "くらいです",
+      "と言われています",
+      "とおりです"
      ],
      "correct": 3
     }
