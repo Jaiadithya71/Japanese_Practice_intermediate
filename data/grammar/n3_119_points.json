@@ -1,0 +1,838 @@
+{
+ "title": "JLPT N3 Grammar 119 Points",
+ "points": [
+  {
+   "n": 1,
+   "pattern": "～おかげで",
+   "meaning": "Thanks to",
+   "connection": "Nの / V普通形 + おかげで",
+   "example": "先生のおかげで、合格できました。"
+  },
+  {
+   "n": 2,
+   "pattern": "～せいで",
+   "meaning": "Because of (negative)",
+   "connection": "Nの / V普通形 + せいで",
+   "example": "雨が降ったせいで、試合が中止になった。"
+  },
+  {
+   "n": 3,
+   "pattern": "～からこそ",
+   "meaning": "Precisely because",
+   "connection": "V普通形 / い形 / な形・N + だからこそ",
+   "example": "毎日勉強したからこそ、合格できた。"
+  },
+  {
+   "n": 4,
+   "pattern": "～によって①",
+   "meaning": "Due to / By",
+   "connection": "N + によって",
+   "example": "台風によって、電車が遅れました。"
+  },
+  {
+   "n": 5,
+   "pattern": "～(んだ)もの・もん",
+   "meaning": "Because (casual explanation)",
+   "connection": "普通形 + もの / もん",
+   "example": "だって、時間がなかったんだもん。"
+  },
+  {
+   "n": 6,
+   "pattern": "～ことはない",
+   "meaning": "No need to",
+   "connection": "V辞書形 + ことはない",
+   "example": "そんなに急ぐことはないよ。"
+  },
+  {
+   "n": 7,
+   "pattern": "～べきだ",
+   "meaning": "Should / Ought to",
+   "connection": "V辞書形 + べきだ",
+   "example": "借りたお金は必ず返すべきです。"
+  },
+  {
+   "n": 8,
+   "pattern": "～ように",
+   "meaning": "Make sure to / Try to",
+   "connection": "V辞書形・ない形 + ように",
+   "example": "野菜も食べるようにしてください。"
+  },
+  {
+   "n": 9,
+   "pattern": "～こと",
+   "meaning": "Must / Do (instruction)",
+   "connection": "V辞書形・ない形 + こと",
+   "example": "部屋に入る前に、ノックすること。"
+  },
+  {
+   "n": 10,
+   "pattern": "～によって②",
+   "meaning": "By means of",
+   "connection": "N + によって",
+   "example": "話し合いによって、問題を解決した。"
+  },
+  {
+   "n": 11,
+   "pattern": "～によれば・～によると",
+   "meaning": "According to",
+   "connection": "N + によれば / によると",
+   "example": "天気予報によると、明日は雨だそうです。"
+  },
+  {
+   "n": 12,
+   "pattern": "～を通して・～を通じて①",
+   "meaning": "Through (medium)",
+   "connection": "N + を通して / を通じて",
+   "example": "インターネットを通じて、彼と知り合った。"
+  },
+  {
+   "n": 13,
+   "pattern": "～から～にかけて",
+   "meaning": "From ... through",
+   "connection": "N + から + N + にかけて",
+   "example": "今夜から明日の朝にかけて、雪が降るでしょう。"
+  },
+  {
+   "n": 14,
+   "pattern": "～を中心に",
+   "meaning": "Mainly / Centred around",
+   "connection": "N + を中心に",
+   "example": "先生を中心に、準備を始めた。"
+  },
+  {
+   "n": 15,
+   "pattern": "～を通して・～を通じて②",
+   "meaning": "Throughout",
+   "connection": "N + を通して / を通じて",
+   "example": "一年を通して、暖かいです。"
+  },
+  {
+   "n": 16,
+   "pattern": "～出す",
+   "meaning": "Suddenly begin",
+   "connection": "Vます形（ますを取る）+ 出す",
+   "example": "急に雨が降り出した。"
+  },
+  {
+   "n": 17,
+   "pattern": "縮約形\n~ておく",
+   "meaning": "Contraction",
+   "connection": "Vておく → Vとく / Vでおく → Vどく",
+   "example": "コーヒーを買っておいた。→ コーヒー、買っといたよ。"
+  },
+  {
+   "n": 18,
+   "pattern": "～ないと・なきゃ・なくちゃ",
+   "meaning": "Must / Have to",
+   "connection": "Vない形（ないを取る）+ と / Vなきゃ / Vなくちゃ",
+   "example": "早く宿題をしないと。"
+  },
+  {
+   "n": 19,
+   "pattern": "～たって",
+   "meaning": "Colloquial form of でも\nEven if",
+   "connection": "Vた形 + って / い形（く）+ たって",
+   "example": "今から走ったって、間に合わない。"
+  },
+  {
+   "n": 20,
+   "pattern": "～っけ",
+   "meaning": "What was it again?",
+   "connection": "普通形 + っけ",
+   "example": "これ、いくらだったっけ。"
+  },
+  {
+   "n": 21,
+   "pattern": "～と、～た / ～たら、～た",
+   "meaning": "When I did..., I found...",
+   "connection": "V辞書形 + と / Vた形 + ら",
+   "example": "家に帰ると、電気が消えていた。"
+  },
+  {
+   "n": 22,
+   "pattern": "～としたら・～とすれば",
+   "meaning": "If we assume",
+   "connection": "普通形 + としたら / とすれば",
+   "example": "100万円あったとしたら、何を買いますか。"
+  },
+  {
+   "n": 23,
+   "pattern": "～ば～のに",
+   "meaning": "If only...",
+   "connection": "Vば形 + のに",
+   "example": "ひらがなで書いてあれば、読めるのに。"
+  },
+  {
+   "n": 24,
+   "pattern": "もし～たなら",
+   "meaning": "If ... had happened",
+   "connection": "Vた形 + なら",
+   "example": "もし日本に来なかったなら、日本語を勉強していなかったと思う。"
+  },
+  {
+   "n": 25,
+   "pattern": "～がち",
+   "meaning": "Tend to / Often",
+   "connection": "Vます形（ますを取る）+ がち / N + がち",
+   "example": "最近、学校を休みがちです。"
+  },
+  {
+   "n": 26,
+   "pattern": "～だらけ",
+   "meaning": "Full of / Covered with",
+   "connection": "N + だらけ",
+   "example": "子どもたちは泥だらけで遊んでいる。"
+  },
+  {
+   "n": 27,
+   "pattern": "～っぱなし",
+   "meaning": "Leave something as it is",
+   "connection": "Vます形（ますを取る）+ っぱなし",
+   "example": "電気をつけっぱなしで出かけた。"
+  },
+  {
+   "n": 28,
+   "pattern": "～っぽい",
+   "meaning": "-ish / Seems like",
+   "connection": "N / Vます形（ますを取る）+ っぽい",
+   "example": "今日は熱っぽいです。"
+  },
+  {
+   "n": 29,
+   "pattern": "～気味（ぎみ）",
+   "meaning": "Slightly / A little tendency",
+   "connection": "Vます形（ますを取る）+ 気味 / N + 気味",
+   "example": "今日はちょっと風邪気味です。"
+  },
+  {
+   "n": 30,
+   "pattern": "～ふりをする",
+   "meaning": "Pretend to",
+   "connection": "V普通形 / Nの + ふりをする",
+   "example": "聞こえているのに、聞こえないふりをしている。"
+  },
+  {
+   "n": 31,
+   "pattern": "～まま",
+   "meaning": "Leaving something unchanged",
+   "connection": "Vた形 / Vない形 / Nの + まま",
+   "example": "靴をはいたまま、部屋に入らないでください。"
+  },
+  {
+   "n": 32,
+   "pattern": "～みたい",
+   "meaning": "Looks like / Seems",
+   "connection": "普通形 / N + みたい",
+   "example": "この部屋には、誰もいないみたいだ。"
+  },
+  {
+   "n": 33,
+   "pattern": "（まるで）～ようだ",
+   "meaning": "Just like / As if",
+   "connection": "V普通形 / Nの + ようだ",
+   "example": "合格したなんて、まるで夢のようです。"
+  },
+  {
+   "n": 34,
+   "pattern": "～がる",
+   "meaning": "Shows feelings / Appears to feel",
+   "connection": "い形容詞（いを取る）+ がる / な形容詞 + がる",
+   "example": "娘は犬を怖がっています。"
+  },
+  {
+   "n": 35,
+   "pattern": "～（っ）きり",
+   "meaning": "Only / Alone / Since then",
+   "connection": "N + きり / Vた形 + きり",
+   "example": "二人っきりで会いたいです。"
+  },
+  {
+   "n": 36,
+   "pattern": "～ばかり",
+   "meaning": "Nothing but / Only",
+   "connection": "N + ばかり / Vて形 + ばかりいる",
+   "example": "甘いものばかり食べていると、太りますよ。"
+  },
+  {
+   "n": 37,
+   "pattern": "～てほしい・～てもらいたい",
+   "meaning": "Want someone to do",
+   "connection": "Vて形 + ほしい / もらいたい",
+   "example": "先生にもう一度説明してほしいです。"
+  },
+  {
+   "n": 38,
+   "pattern": "～と・たら・ば、いい（なあ）",
+   "meaning": "I wish / It would be nice if",
+   "connection": "V・い形・な形 + と / たら / ば + いい",
+   "example": "もっと歌が上手だといいなあ。"
+  },
+  {
+   "n": 39,
+   "pattern": "～ますように・～ませんように",
+   "meaning": "I hope / I pray",
+   "connection": "Vます形 + ように / Vません形 + ように",
+   "example": "JLPT N3に合格しますように。"
+  },
+  {
+   "n": 40,
+   "pattern": "～として",
+   "meaning": "As / In the capacity of",
+   "connection": "N + として",
+   "example": "母として、子どもに謝りました。"
+  },
+  {
+   "n": 41,
+   "pattern": "～にとって",
+   "meaning": "From the point of view of",
+   "connection": "N + にとって",
+   "example": "あなたは私にとって大切な友達です。"
+  },
+  {
+   "n": 42,
+   "pattern": "～ばかりか・～ばかりでなく",
+   "meaning": "Not only ... but also",
+   "connection": "N / 普通形 + ばかりか",
+   "example": "彼は英語ばかりか、中国語も話せる。"
+  },
+  {
+   "n": 43,
+   "pattern": "～はもちろん～も",
+   "meaning": "Not only ... but also / Of course",
+   "connection": "N + はもちろん + N + も",
+   "example": "私は自転車はもちろん、バイクにも乗れる。"
+  },
+  {
+   "n": 44,
+   "pattern": "たとえ～ても",
+   "meaning": "Even if",
+   "connection": "たとえ + Vても / い形くても / な形でも / Nでも",
+   "example": "たとえ雨が降っても、行きます。"
+  },
+  {
+   "n": 45,
+   "pattern": "どんなに～ても・いくら～ても",
+   "meaning": "No matter how much",
+   "connection": "どんなに / いくら + Vても",
+   "example": "どんなに勉強しても、100点が取れない。"
+  },
+  {
+   "n": 46,
+   "pattern": "～つもりだった",
+   "meaning": "Intended to / Was planning to",
+   "connection": "V辞書形・ない形 + つもりだった",
+   "example": "食べないつもりだったけど、食べてしまった。"
+  },
+  {
+   "n": 47,
+   "pattern": "～わけだ",
+   "meaning": "No wonder / That explains why",
+   "connection": "普通形 + わけだ",
+   "example": "暑いわけだ。エアコンがついていない。"
+  },
+  {
+   "n": 48,
+   "pattern": "つまり",
+   "meaning": "In other words",
+   "connection": "Independent conjunction",
+   "example": "彼は兄の息子です。つまり、私のおいです。"
+  },
+  {
+   "n": 49,
+   "pattern": "～ということだ①",
+   "meaning": "That means / In other words",
+   "connection": "普通形 + ということだ",
+   "example": "合格したということは、努力したということだ。"
+  },
+  {
+   "n": 50,
+   "pattern": "～ことがある・～こともある",
+   "meaning": "Sometimes / There are occasions when",
+   "connection": "V辞書形 + ことがある",
+   "example": "北海道では、4月でも雪が降ることがある。"
+  },
+  {
+   "n": 51,
+   "pattern": "～に対して①",
+   "meaning": "Towards / To",
+   "connection": "N + に対して",
+   "example": "あの先生は、子どもに対して厳しい。"
+  },
+  {
+   "n": 52,
+   "pattern": "～向け",
+   "meaning": "Intended for / Targeted at",
+   "connection": "N + 向け",
+   "example": "この本は子ども向けです。"
+  },
+  {
+   "n": 53,
+   "pattern": "～というと・～といえば・～といったら",
+   "meaning": "Speaking of",
+   "connection": "N + というと / といえば / といったら",
+   "example": "日本の食べ物といえば、すしが有名です。"
+  },
+  {
+   "n": 54,
+   "pattern": "～について",
+   "meaning": "About / Regarding",
+   "connection": "N + について",
+   "example": "日本の歴史について勉強します。"
+  },
+  {
+   "n": 55,
+   "pattern": "～ことだ",
+   "meaning": "Should / It is advisable to",
+   "connection": "V辞書形・ない形 + ことだ",
+   "example": "風邪をひいたなら、ゆっくり休むことだ。"
+  },
+  {
+   "n": 56,
+   "pattern": "～上げる・\n～上がる",
+   "meaning": "Complete doing / Finish",
+   "connection": "Vます形（ますを取る）+ 上げる / 上がる",
+   "example": "この小説を一か月で書き上げた。"
+  },
+  {
+   "n": 57,
+   "pattern": "～切る・～切れる",
+   "meaning": "Do completely / Finish completely",
+   "connection": "Vます形（ますを取る）+ 切る / 切れる",
+   "example": "フルマラソンを走り切った。"
+  },
+  {
+   "n": 58,
+   "pattern": "～たところ",
+   "meaning": "When I did... / As a result",
+   "connection": "Vた形 + ところ",
+   "example": "レシピのとおりに作ったところ、うまくいった。"
+  },
+  {
+   "n": 59,
+   "pattern": "～うちに①",
+   "meaning": "While / without my volition",
+   "connection": "Vている / い形 / な形な / Nの + うちに",
+   "example": "電話で話しているうちに、朝になった。"
+  },
+  {
+   "n": 60,
+   "pattern": "～かけ",
+   "meaning": "Half-done / In the middle of",
+   "connection": "Vます形（ますを取る）+ かけ",
+   "example": "この本は、まだ読みかけです。"
+  },
+  {
+   "n": 61,
+   "pattern": "～てからでないと・～てからでなければ",
+   "meaning": "Unless / Not until",
+   "connection": "Vて形 + からでないと",
+   "example": "母に聞いてからでないと、行けません。"
+  },
+  {
+   "n": 62,
+   "pattern": "～てはじめて",
+   "meaning": "Only after doing",
+   "connection": "Vて形 + はじめて",
+   "example": "この映画を見てはじめて、日本に興味を持った。"
+  },
+  {
+   "n": 63,
+   "pattern": "～ところだった",
+   "meaning": "Almost did something",
+   "connection": "V辞書形 + ところだった",
+   "example": "タクシーにスマホを忘れるところだった。"
+  },
+  {
+   "n": 64,
+   "pattern": "～たとたん",
+   "meaning": "As soon as / The moment -Surprise element",
+   "connection": "Vた形 + とたん",
+   "example": "ベッドに入ったとたん、寝てしまった。"
+  },
+  {
+   "n": 65,
+   "pattern": "～とともに",
+   "meaning": "Along with / As",
+   "connection": "V辞書形 / N + とともに",
+   "example": "年を取るとともに、目が悪くなってきた。"
+  },
+  {
+   "n": 66,
+   "pattern": "～たて",
+   "meaning": "Just finished doing& is still fresh or new.",
+   "connection": "Vます形（ますを取る）+ たて",
+   "example": "このパンは焼きたてです。炊きたて, 入れたて"
+  },
+  {
+   "n": 67,
+   "pattern": "～ついでに",
+   "meaning": "While doing something else",
+   "connection": "V辞書形・Vた形 / Nの + ついでに",
+   "example": "出かけるついでに、コーヒーを買ってきて。"
+  },
+  {
+   "n": 68,
+   "pattern": "～始める",
+   "meaning": "Start doing",
+   "connection": "Vます形（ますを取る）+ 始める",
+   "example": "母は朝ごはんを作り始めました。"
+  },
+  {
+   "n": 69,
+   "pattern": "～終わる",
+   "meaning": "Finish doing",
+   "connection": "Vます形（ますを取る）+ 終わる",
+   "example": "食べ終わったら、お皿を洗ってください。"
+  },
+  {
+   "n": 70,
+   "pattern": "～ようとする",
+   "meaning": "Be about to / Try to",
+   "connection": "V意向形 + とする",
+   "example": "出かけようとしたとき、電話がかかってきた。"
+  },
+  {
+   "n": 71,
+   "pattern": "～ようとしない",
+   "meaning": "Refuse to / Not make an effort",
+   "connection": "V意向形 + としない",
+   "example": "息子は何も話そうとしない。"
+  },
+  {
+   "n": 72,
+   "pattern": "～うちに②",
+   "meaning": "While there is still time",
+   "connection": "V辞書形 / Vている / い形 / な形な / Nの + うちに",
+   "example": "日本にいるうちに、日本語が上手になりたい。"
+  },
+  {
+   "n": 73,
+   "pattern": "～において",
+   "meaning": "At / In (formal)",
+   "connection": "N + において",
+   "example": "試験の結果は掲示板において発表されます。"
+  },
+  {
+   "n": 74,
+   "pattern": "～最中に",
+   "meaning": "In the middle of",
+   "connection": "Vている / Nの + 最中に",
+   "example": "食事の最中に、スマホを見ないでください。"
+  },
+  {
+   "n": 75,
+   "pattern": "～たものだ",
+   "meaning": "Used to / Would often",
+   "connection": "Vた形 + ものだ",
+   "example": "子どものころは、よく山で遊んだものだ。"
+  },
+  {
+   "n": 76,
+   "pattern": "～ないことはない",
+   "meaning": "It is not that it is impossible but...not",
+   "connection": "Vない形 + ことはない",
+   "example": "魚を食べないことはないですが、あまり好きではありません。"
+  },
+  {
+   "n": 77,
+   "pattern": "～ばよかった",
+   "meaning": "Should have / I wish I had",
+   "connection": "Vば形 + よかった",
+   "example": "傘を持ってくればよかった。"
+  },
+  {
+   "n": 78,
+   "pattern": "～ずにはいられない",
+   "meaning": "Cannot help doing",
+   "connection": "Vない形（ないを取る）+ ずにはいられない",
+   "example": "その本を読んだら、泣かずにはいられない。"
+  },
+  {
+   "n": 79,
+   "pattern": "～てしょうがない・～てしかたがない",
+   "meaning": "Extremely / Cannot help feeling",
+   "connection": "Vて形 / い形くて / な形で + しょうがない",
+   "example": "母に会いたくてしょうがない。"
+  },
+  {
+   "n": 80,
+   "pattern": "～わけにはいかない",
+   "meaning": "Cannot (because of duty or circumstances)",
+   "connection": "V辞書形 + わけにはいかない",
+   "example": "今日は仕事があるので、休むわけにはいかない。"
+  },
+  {
+   "n": 81,
+   "pattern": "～たびに",
+   "meaning": "Every time",
+   "connection": "V辞書形 / Nの + たびに",
+   "example": "この歌を歌うたびに、母を思い出す。"
+  },
+  {
+   "n": 82,
+   "pattern": "～とおり（に）",
+   "meaning": "As / According to",
+   "connection": "V辞書形・Vた形 / Nの + とおり",
+   "example": "地図のとおりに、行ってください。"
+  },
+  {
+   "n": 83,
+   "pattern": "～にしたがって",
+   "meaning": "As / In accordance with",
+   "connection": "V辞書形 / N + にしたがって",
+   "example": "北に行くにしたがって、気温が低くなる。"
+  },
+  {
+   "n": 84,
+   "pattern": "～ていく・～てくる",
+   "meaning": "Change from now / Until now",
+   "connection": "Vて形 + いく / くる",
+   "example": "日本語がだんだん上手になってきた。"
+  },
+  {
+   "n": 85,
+   "pattern": "～続ける",
+   "meaning": "Continue doing",
+   "connection": "Vます形（ますを取る）+ 続ける",
+   "example": "妹と電話で1時間も話し続けた。"
+  },
+  {
+   "n": 86,
+   "pattern": "～ば～ほど",
+   "meaning": "The more..., the more...",
+   "connection": "Vば + V辞書形 + ほど / い形ければ + い形い + ほど",
+   "example": "この本は、読めば読むほどおもしろい。"
+  },
+  {
+   "n": 87,
+   "pattern": "～くせに",
+   "meaning": "Even though / Despite",
+   "connection": "普通形 + くせに / Nの + くせに",
+   "example": "この部屋は狭いくせに、家賃が高い。"
+  },
+  {
+   "n": 88,
+   "pattern": "～くらい・ぐらい・～ほど",
+   "meaning": "To the extent that",
+   "connection": "V普通形 / い形 / な形な + くらい・ほど",
+   "example": "もう少しも歩けないくらい疲れた。"
+  },
+  {
+   "n": 89,
+   "pattern": "～こそ",
+   "meaning": "Precisely / This time for sure",
+   "connection": "N + こそ",
+   "example": "今年こそ、日本に行きたいです。"
+  },
+  {
+   "n": 90,
+   "pattern": "～（で）さえ",
+   "meaning": "Even",
+   "connection": "N + さえ / Nでさえ",
+   "example": "先生は、私の名前さえ覚えていなかった。"
+  },
+  {
+   "n": 91,
+   "pattern": "～なんか・～なんて",
+   "meaning": "Things like / Such as (often dismissive)",
+   "connection": "N + なんか / なんて",
+   "example": "誕生日なのに、カップラーメンなんか食べたくない。"
+  },
+  {
+   "n": 92,
+   "pattern": "～まで",
+   "meaning": "Even",
+   "connection": "N + まで",
+   "example": "子どもまで働かなければならないんですか。"
+  },
+  {
+   "n": 93,
+   "pattern": "～という",
+   "meaning": "Called / Named",
+   "connection": "N + という + N",
+   "example": "鈴木さんという人から電話です。"
+  },
+  {
+   "n": 94,
+   "pattern": "～ということだ②",
+   "meaning": "I heard that / It is said that",
+   "connection": "普通形 + ということだ",
+   "example": "鈴木さんからメールで、少し遅れるということです。"
+  },
+  {
+   "n": 95,
+   "pattern": "～といわれる",
+   "meaning": "Be told to",
+   "connection": "命令形・禁止形 + といわれる",
+   "example": "医者にタバコを吸うなと言われました。"
+  },
+  {
+   "n": 96,
+   "pattern": "～らしい",
+   "meaning": "Typical of / Seems",
+   "connection": "N + らしい / 普通形 + らしい",
+   "example": "夏らしい服ですね。"
+  },
+  {
+   "n": 97,
+   "pattern": "～んだって",
+   "meaning": "I heard that (casual)",
+   "connection": "普通形 + んだって",
+   "example": "スミスさん、卒業したら国に帰るんだって。"
+  },
+  {
+   "n": 98,
+   "pattern": "～かなあ",
+   "meaning": "I wonder",
+   "connection": "普通形 + かなあ",
+   "example": "明日のパーティーに、キムさんは来るかなあ。"
+  },
+  {
+   "n": 99,
+   "pattern": "もしかすると・もしかしたら～かもしれない",
+   "meaning": "Perhaps / Maybe",
+   "connection": "もしかすると / もしかしたら + 普通形 + かもしれない",
+   "example": "もしかすると、明日雨が降るかもしれない。"
+  },
+  {
+   "n": 100,
+   "pattern": "～に違いない",
+   "meaning": "Must be / Surely",
+   "connection": "普通形 + に違いない",
+   "example": "彼女は日本人に違いない。"
+  },
+  {
+   "n": 101,
+   "pattern": "～しかない",
+   "meaning": "Have no choice but to",
+   "connection": "V辞書形 + しかない / N + しかない",
+   "example": "自分で料理を作るしかない。"
+  },
+  {
+   "n": 102,
+   "pattern": "～じゃない",
+   "meaning": "Isn't it? / That's nice!",
+   "connection": "普通形 + じゃない",
+   "example": "その服、いいじゃない。"
+  },
+  {
+   "n": 103,
+   "pattern": "～ずに",
+   "meaning": "Without doing",
+   "connection": "Vない形（ないを取る）+ ずに",
+   "example": "夫は傘を持たずに、出かけました。"
+  },
+  {
+   "n": 104,
+   "pattern": "～わけではない",
+   "meaning": "It doesn't mean that",
+   "connection": "普通形 + わけではない",
+   "example": "高ければ何でもおいしいわけではない。"
+  },
+  {
+   "n": 105,
+   "pattern": "～ことは～が",
+   "meaning": "It is true that..., but...",
+   "connection": "V辞書形 / い形 / な形な + ことは～が",
+   "example": "中国語は話せることは話せるが、あまり上手ではない。"
+  },
+  {
+   "n": 106,
+   "pattern": "まったく・めったに・決して・少しも～ない",
+   "meaning": "Not at all / Hardly ever / Never",
+   "connection": "まったく・めったに・決して・少しも + Vない / ない形",
+   "example": "私は、まったくサッカーに興味がありません。"
+  },
+  {
+   "n": 107,
+   "pattern": "～とは限らない",
+   "meaning": "Not necessarily / Not always",
+   "connection": "普通形 + とは限らない",
+   "example": "高いものが安いものよりいいとは限らない。"
+  },
+  {
+   "n": 108,
+   "pattern": "～かわりに",
+   "meaning": "Instead of / In exchange for",
+   "connection": "V辞書形 / Nの + かわりに",
+   "example": "今朝はコーヒーのかわりに、お茶を飲んだ。"
+  },
+  {
+   "n": 109,
+   "pattern": "～というより",
+   "meaning": "Rather than / More like",
+   "connection": "普通形 + というより",
+   "example": "今年の夏は涼しいというより、寒いくらいです。"
+  },
+  {
+   "n": 110,
+   "pattern": "～にかわって・～にかわり",
+   "meaning": "Instead of / On behalf of",
+   "connection": "N + にかわって / にかわり",
+   "example": "人間にかわって、ロボットが作業をしている。"
+  },
+  {
+   "n": 111,
+   "pattern": "～にしては",
+   "meaning": "For / Considering\nAlthough one expects（Surprisingly　Good）",
+   "connection": "N / 普通形 + にしては",
+   "example": "このレストランは値段が安いにしては、料理がおいしい。"
+  },
+  {
+   "n": 112,
+   "pattern": "～に対して②",
+   "meaning": "Whereas / In contrast to",
+   "connection": "N + に対して",
+   "example": "静かな父に対して、母はよく話す。"
+  },
+  {
+   "n": 113,
+   "pattern": "～に比べて",
+   "meaning": "Compared with",
+   "connection": "N + に比べて",
+   "example": "今年は去年に比べて、雨の量が多い。"
+  },
+  {
+   "n": 114,
+   "pattern": "～ほど…は…ない・～くらい…は…ない",
+   "meaning": "Nothing is as...as\nThe Best",
+   "connection": "N + ほど + ～は～ない",
+   "example": "彼女ほど歌が上手な人はいません。"
+  },
+  {
+   "n": 115,
+   "pattern": "～によって③",
+   "meaning": "Depending on",
+   "connection": "N + によって",
+   "example": "人によって、好きな食べ物は違います。"
+  },
+  {
+   "n": 116,
+   "pattern": "～わりに（は）",
+   "meaning": "For / Considering (unexpected result)",
+   "connection": "V普通形 / い形 / な形な / Nの + わりに",
+   "example": "このステーキは、高いわりにまずい。"
+  },
+  {
+   "n": 117,
+   "pattern": "～というのは",
+   "meaning": "What ... means is / Definition",
+   "connection": "N + というのは",
+   "example": "「スマホ」というのは、スマートフォンの略です。"
+  },
+  {
+   "n": 118,
+   "pattern": "～といっても",
+   "meaning": "Although I say / Even though",
+   "connection": "普通形 + といっても",
+   "example": "料理をするといっても、ラーメンぐらいですよ。"
+  },
+  {
+   "n": 119,
+   "pattern": "～に関して・～に関する",
+   "meaning": "Regarding / Concerning",
+   "connection": "N + に関して / N + に関する + N",
+   "example": "ゴルフに関して、熱心な議論をした。"
+  }
+ ]
+}

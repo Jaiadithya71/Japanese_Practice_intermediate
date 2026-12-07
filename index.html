@@ -181,6 +181,28 @@
 
 
 
+      <section id="home-grammar119" class="home-lessons-card" aria-labelledby="g119-title">
+        <div class="home-picker-heading">
+          <h3 id="g119-title">Grammar points (119)</h3>
+          <div class="home-picker-tools">
+            <button class="home-picker-action" onclick="window.g119SelectAll()"><i class="fa-solid fa-check-double"></i> Select All</button>
+            <button class="home-picker-action" onclick="window.g119Clear()"><i class="fa-solid fa-square-minus"></i> Clear</button>
+          </div>
+        </div>
+        <div id="g119-grid" class="home-lesson-grid" aria-label="Grammar 119 points sets"></div>
+        <p id="g119-count" class="home-picker-summary">0 sets selected · 0 points</p>
+        <div class="home-phase-row">
+          <span>Flashcard mode</span>
+          <div class="review-phase-switch" id="g119-phase" role="group" aria-label="Grammar flashcard mode">
+            <button type="button" data-phase="learn" aria-pressed="false" onclick="window.g119SetPhase('learn')">Learn</button>
+            <button type="button" data-phase="test" aria-pressed="true" onclick="window.g119SetPhase('test')">Test</button>
+          </div>
+        </div>
+        <div class="home-picker-buttons" style="grid-template-columns:1fr;margin-top:.75rem">
+          <button id="g119-start" class="btn btn-primary" disabled onclick="window.startGrammar119()"><i class="fa-solid fa-clone"></i> Flashcards</button>
+        </div>
+      </section>
+
       <section id="home-vocab-status" class="home-vocab-status" aria-labelledby="home-vocab-status-title">
         <h3 id="home-vocab-status-title">Vocab status</h3>
         <div id="hvs-rows" class="hvs-rows"></div>
@@ -1300,7 +1322,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=20261201-tracks3"></script>
+  <script type="module" src="js/main.js?v=20261207-g119"></script>
 
   <!-- ===== SLIDE-OVER SETTINGS DRAWER ===== -->
   <div id="settings-drawer-overlay" class="settings-drawer-overlay" onclick="if(event.target===this)closeSettingsDrawer()">

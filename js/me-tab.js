@@ -30,7 +30,7 @@ import {
   createSnapshot
 } from './backup.js';
 import { showView } from './navigation.js';
-import { renderCard } from './study.js?v=20261203-again-btn';
+import { renderCard } from './study.js?v=20261207-g119';
 import { DEFAULT_REVIEW_AGAIN_THRESHOLD, normalizeReviewAgainThreshold } from './review-again-policy.js?v=20261203-again-btn';
 
 // Storage Keys
