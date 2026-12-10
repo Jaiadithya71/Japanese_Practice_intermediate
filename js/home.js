@@ -662,8 +662,10 @@ export function renderHomeReviewDue() {
 
   // Drop picked lessons that have nothing due left (e.g. right after their
   // review round), so the box never comes back showing 0 on the picked chips;
-  // with no picks left it returns to the All view.
-  if (sel.size) {
+  // with no picks left it returns to the All view. Skipped while the lesson
+  // list is still empty (Home can render before the vocab data loads), which
+  // used to wipe every pick on each reload.
+  if (sel.size && Object.keys(state.vocabDB || {}).length) {
     const kept = new Set([...sel].filter(chId => (dueMap[chId] || 0) > 0));
     if (kept.size !== sel.size) {
       sel = kept;
