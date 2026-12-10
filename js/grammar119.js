@@ -8,9 +8,10 @@
 import { state } from './state.js';
 import { peekItemStatus } from './srs.js?v=20261210-overlaps';
 import { beginGistReviewSession } from './gist-sync.js?v=20261207-rlog';
-import { renderCard } from './study.js?v=20261207-againfix2';
+import { renderCard } from './study.js?v=20261210-g119kana';
 import { showView } from './navigation.js';
 import { getReviewPhase } from './review-phase.js';
+import { patternRomajiKana, patternSpeech } from './grammar-kana.js?v=20261210-g119kana';
 
 const GROUPS = [[1, 30], [31, 60], [61, 90], [91, 119]];
 let points = null;
@@ -66,6 +67,8 @@ export function g119BuildItem(p, part = 'A') {
     pattern: p.pattern,
     pattern_plain: String(p.pattern || '').replace(/\n/g, ' '),
     pattern_ruby: (rb.pattern_ruby || esc(String(p.pattern || '').replace(/\n/g, ' '))),
+    pattern_kana: patternRomajiKana(rb.pattern_ruby || p.pattern),
+    pattern_speech: patternSpeech(rb.pattern_ruby || p.pattern, p.pattern),
     meaning_en: esc(p.meaning),
     meaning_ja_ruby: p.connection ? `接続: ${esc(p.connection)}` : '',
     example_ja: rb.example_ruby || esc(p.example),

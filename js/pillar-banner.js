@@ -9,7 +9,7 @@ import { kanjiReviewPlan } from './kanji-review-options.js';
 import { getDueItemsCount, getItemStatus, peekItemStatus, getPillarFromKey, getFacetFromKey, resolveItemForKey, isCatchUpMode } from './srs.js?v=20261210-overlaps';
 import { getCurrentStreak, getDay } from './daylog.js';
 import { istDateKey } from './time.js';
-import { startDueReview, startLearnNew } from './study.js?v=20261207-againfix2';
+import { startDueReview, startLearnNew } from './study.js?v=20261210-g119kana';
 import { showView } from './navigation.js';
 
 const PILLARS = {

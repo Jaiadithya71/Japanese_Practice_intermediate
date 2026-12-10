@@ -9,7 +9,7 @@ import { state } from './state.js';
 import { loadAllActiveBooks } from './data-loader.js?v=20261117-ovl1';
 import { loadStats, updateSidebarStats, toggleWordHard } from './srs.js?v=20261210-overlaps';
 import { showView } from './navigation.js?v=20261201-tracks3';
-import { previousStudyCard, nextStudyCard, startStudy, startLearnNew, learnGotIt, startDueReview, repeatDueReview, startOmniReview, flipCard, gradeCard, exitStudy, playCurrentCardAudio, toggleCurrentCardHard } from './study.js?v=20261207-againfix2';
+import { previousStudyCard, nextStudyCard, startStudy, startLearnNew, learnGotIt, startDueReview, repeatDueReview, startOmniReview, flipCard, gradeCard, exitStudy, playCurrentCardAudio, toggleCurrentCardHard } from './study.js?v=20261210-g119kana';
 import { setChapterGroup, selectChapter, setVocabFilter, onVocabSearch, toggleFurigana, playAudio, onToggleHard, drillAllHardWords, toggleRevealHardWords, setWeakPointsFilter, drillVocabSelected, toggleVocabMultiSelectMode } from './vocab-browser.js?v=20261119-review-again';
 import { setHomeGroup, toggleChapterSelection, selectAllChaptersInGroup, clearChapterSelection, renderHomeView, setHomeSessionSize, setHomeStudyDirection, startSelectedLessonRun, startNextHomeBatch, renderHomeActivity, startSelectedLessonTestRun } from './home.js?v=20261210-overlaps';
 import { openReadingLesson, closeReadingWorkspace, setReadingCategory, selectQuizOption, submitQuizAnswers, addMissedQuestionsToSRS, toggleSentenceTranslations } from './reader.js?v=20261119-review-again';
@@ -242,5 +242,5 @@ import './pillar-banner.js?v=8';
 
 window.addEventListener('DOMContentLoaded', initApp);
 
-import './grammar119.js?v=20261207-g119';
+import './grammar119.js?v=20261210-g119kana';
 setTimeout(() => window.renderGrammar119 && window.renderGrammar119(), 0);

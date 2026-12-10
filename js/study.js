@@ -514,7 +514,7 @@ export function renderCard() {
 
 // Romaji for the Grammar 119 pattern line (kanji use their ruby reading).
 function g119PatternRomajiHtml(item) {
-  const kana = String(item.pattern_ruby || '').replace(/<ruby>[^<]*<rt>([^<]*)<\/rt><\/ruby>/g, '$1').replace(/<[^>]+>/g, '');
+  const kana = String(item.pattern_kana || item.pattern_ruby || '').replace(/<ruby>[^<]*<rt>([^<]*)<\/rt><\/ruby>/g, '$1').replace(/<[^>]+>/g, '');
   const r = kana.split(/([①②③④⑤])/).map(p => /^[①②③④⑤]$/.test(p) ? p : kanaToRomaji(p)).join('').replace(/\s*\(/g, ' (');
   return r ? `<div class="card-romaji g119-pattern-romaji" style="font-size:.95rem;font-weight:500;color:var(--text-muted);letter-spacing:.03em;text-align:center">${r.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : '';
 }
@@ -1071,7 +1071,7 @@ export function toggleCurrentCardHard() {
 export function playCurrentCardAudio() {
   if (state.sessionIdx >= state.sessionItems.length) return;
   const item = state.sessionItems[state.sessionIdx];
-  const text = item.g119 ? `${String(item.pattern_plain || item.pattern || '').replace(/[～~()（）]/g, '')}。${item.example_plain || ''}` : (item.reading || item.term_ja || item.word || item.question_ja);
+  const text = item.g119 ? `${item.pattern_speech || String(item.pattern_plain || item.pattern || '').replace(/[～~()（）]/g, '')}。${item.example_plain || ''}` : (item.reading || item.term_ja || item.word || item.question_ja);
   if ('speechSynthesis' in window && text) {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);

@@ -7,7 +7,7 @@ import { getReviewPhase, setReviewPhasePreference } from './review-phase.js';
 
 import { state } from './state.js';
 import { peekItemStatus, getDueItemsCount, getVocabDueSummary, getVocabDueIdCounts, reviewPartOfKey } from './srs.js?v=20261210-overlaps';
-import { startStudy, renderCard, startDueReview, startSavedReviewAgain, startSavedReviewAgainAll, startSavedReviewAgainSelected } from './study.js?v=20261207-againfix2';
+import { startStudy, renderCard, startDueReview, startSavedReviewAgain, startSavedReviewAgainAll, startSavedReviewAgainSelected } from './study.js?v=20261210-g119kana';
 import { loadSavedReviewAgainByLesson } from './review-again-by-lesson.js?v=20261120-retry-by-lesson';
 import { grammarSections } from './grammar-lessons.js';
 import { getAllAvailableTests, startTestSession } from './test.js?v=20261202-class-tests';

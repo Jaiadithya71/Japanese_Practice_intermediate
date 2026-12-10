@@ -1,5 +1,5 @@
 // Offline shell for the N3 listening pack. Bump the cache name on an incompatible release.
-const CACHE_NAME = 'n3-listening-shell-v30';
+const CACHE_NAME = 'n3-listening-shell-v31';
 const ASSETS = [
   "./",
   "./sw.js",
@@ -100,6 +100,7 @@ const ASSETS = [
   "./js/gist-sync.js",
   "./js/grammar-card-data.js",
   "./js/grammar-furigana.js",
+  "./js/grammar-kana.js",
   "./js/grammar-lessons.js",
   "./js/grammar-srs.js",
   "./js/grammar.js",
