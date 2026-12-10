@@ -627,6 +627,26 @@ export function getVocabDueSummary(options = {}) {
   return { total, byChapter, unassigned };
 }
 
+// Same single pass as getVocabDueSummary, keyed by the word id each due card
+// resolves to. Home's Review due box uses it when lesson words are counted with
+// their overlap lists (2026-12-10, his ask): a picked lesson then also adds up
+// the due cards of words on its list that live in an earlier lesson.
+// "All" stays getVocabDueSummary's total, so the option never changes it.
+export function getVocabDueIdCounts(options = {}) {
+  const now = Date.now();
+  const byId = new Map();
+  let total = 0, unassigned = 0;
+  for (const [key, stats] of Object.entries(state.stats || {})) {
+    if (!stats?.nextDue || stats.nextDue > now || getPillarFromKey(key) !== 'vocab' || !matchesReviewPart(key, options.part)) continue;
+    total++;
+    const resolved = resolveItemForKey(key, stats);
+    if (resolved.chapter == null) { unassigned++; continue; }
+    const id = String(resolved.id);
+    byId.set(id, (byId.get(id) || 0) + 1);
+  }
+  return { total, byId, unassigned };
+}
+
 export function getDueItemsCount(pillar = 'all', chapterFilter = null, options = {}) {
   const now = Date.now();
   let count = 0;
@@ -1007,7 +1027,13 @@ export function getAllDueItems(pillar = 'all', limit = 20, chapterFilter = null,
     if (filterSet && filterSet.size > 0) {
       if (itemPillar === 'vocab') {
         const ch = resolved.chapter;
-        if (ch && !filterSet.has(ch) && !filterSet.has(String(ch))) continue;
+        // A picked lesson's overlap words live in an earlier lesson, so they
+        // fail the chapter filter. options.wordIds (the picked lessons' full
+        // word lists, 2026-12-10) lets those cards through; everything else
+        // still has to belong to a picked chapter. Keep this in step with the
+        // count Home shows on the Review due bar.
+        const inWordList = Boolean(options.wordIds && options.wordIds.has(String(resolved.id)));
+        if (!inWordList && ch && !filterSet.has(ch) && !filterSet.has(String(ch))) continue;
       } else if (itemPillar === 'grammar') {
         if (!filterSet.has(resolved.section_id)) continue;
       } else if (itemPillar === 'kanji') {

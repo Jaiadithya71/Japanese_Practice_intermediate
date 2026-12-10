@@ -9,7 +9,7 @@ import { state } from './state.js';
 import { wrapReadingGloss, lookupEntry } from './reading-lookup.js';
 import { beginGistReviewSession, endGistReviewSession, scheduleGistSave } from './gist-sync.js?v=20261207-rlog';
 import { addAttempt, attachAccuracy, MIN_ATTEMPT_SECONDS } from './reading-times.js';
-import { updateItemStats, toggleItemHard, updateSidebarStats, snapToNextDueSlot, saveStats, peekItemStatus } from './srs.js?v=20261207-g119';
+import { updateItemStats, toggleItemHard, updateSidebarStats, snapToNextDueSlot, saveStats, peekItemStatus } from './srs.js?v=20261210-overlaps';
 import { renderCard } from './study.js?v=20261207-againfix2';
 import { showView } from './navigation.js';
 import { getAllWords, getAllReadingLessons } from './data-loader.js?v=20261117-ovl1';

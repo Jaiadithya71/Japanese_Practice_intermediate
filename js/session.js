@@ -15,7 +15,7 @@ import {
   updateItemStats,
   getItemStats,
   formatItemKey
-} from './srs.js?v=20261207-g119';
+} from './srs.js?v=20261210-overlaps';
 
 /**
  * Creates and initializes a session state object (doc 02 §5.1).

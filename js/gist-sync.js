@@ -6,7 +6,7 @@
 
 import { STORAGE_KEY } from './config.js';
 import { state } from './state.js';
-import { updateSidebarStats, isPristinePlaceholder, prunePlaceholderStats } from './srs.js?v=20261207-g119';
+import { updateSidebarStats, isPristinePlaceholder, prunePlaceholderStats } from './srs.js?v=20261210-overlaps';
 import { encodeStats, decodeStatsText } from './stats-codec.js';
 import { getDay, loadDaylog, saveDaylog } from './daylog.js';
 import { loadAttempts, mergeAttempts, parseAttemptsText } from './reading-times.js';

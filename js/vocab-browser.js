@@ -4,7 +4,7 @@
    ======================================================= */
 
 import { state } from './state.js';
-import { peekWordStatus, toggleWordHard, updateSidebarStats } from './srs.js?v=20261207-g119';
+import { peekWordStatus, toggleWordHard, updateSidebarStats } from './srs.js?v=20261210-overlaps';
 import { startStudy } from './study.js?v=20261207-againfix2';
 
 function groupKeys() {

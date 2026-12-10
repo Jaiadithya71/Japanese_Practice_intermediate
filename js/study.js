@@ -47,7 +47,7 @@ function renderReviewPhase() {
 }
 
 import { vocabularyLessonLabel } from './study-labels.js';
-import { updateItemStats, toggleItemHard, getItemStatus, peekItemStatus, getAllDueItems, getDueItemsCount, formatItemKey, reviewPartOfKey } from './srs.js?v=20261207-g119';
+import { updateItemStats, toggleItemHard, getItemStatus, peekItemStatus, getAllDueItems, getDueItemsCount, formatItemKey, reviewPartOfKey } from './srs.js?v=20261210-overlaps';
 import { showView } from './navigation.js';
 import { beginGistReviewSession, endGistReviewSession } from './gist-sync.js?v=20261207-rlog';
 

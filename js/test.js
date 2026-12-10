@@ -7,7 +7,7 @@
    ======================================================= */
 
 import { state } from './state.js';
-import { updateItemStats, saveStats, getItemStats, updateSidebarStats } from './srs.js?v=20261207-g119';
+import { updateItemStats, saveStats, getItemStats, updateSidebarStats } from './srs.js?v=20261210-overlaps';
 import { beginGistReviewSession, endGistReviewSession } from './gist-sync.js?v=20261207-rlog';
 
 let activeTestSession = null;

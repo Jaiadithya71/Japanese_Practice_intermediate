@@ -416,6 +416,26 @@
 .hrd-grid .due-chip.no-due { opacity: 0.45; }
 .hrd-grid .due-chip.no-due.selected { opacity: 1; }
 .hrd-grid-hint { margin: 0.45rem 0 0; font-size: 0.7rem; color: var(--text-dim, #7a8099); }
+/* Review due options drill-down (2026-12-10, his ask): the "All lesson words
+   (incl. overlaps)" option lives behind a collapsed Options row inside the
+   Lessons grid, never on the open surface. The panel reuses the drill-option
+   rows (.home-run-settings / .home-run-check) he approved on 2026-11-17. */
+.hrd-opts-toggle {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  margin-top: 0.5rem; background: none;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  color: var(--text-muted, #9aa0b5); border-radius: 8px; padding: 0.4rem 0.6rem;
+  font-size: 0.75rem; cursor: pointer; font-family: inherit;
+}
+.hrd-opts-toggle .fa-chevron-down { transition: transform 0.15s ease; }
+.hrd-opts-toggle.open .fa-chevron-down { transform: rotate(180deg); }
+.hrd-opts.home-run-settings { margin: 0.45rem 0 0; }
+/* .home-run-settings sets display:flex (and #view-home .home-run-settings in
+   home-mobile.css sets it again), which would otherwise beat the UA [hidden]
+   rule and leave the collapsed Options panel showing. */
+.hrd-opts[hidden],
+#view-home .hrd-opts[hidden] { display: none; }
+.hrd-opts-note { margin: 0; font-size: 0.7rem; color: var(--text-dim, #7a8099); }
 /* Narrow phones: with the A/B/Both switch in the row, the breakdown wraps
    to its own full-width line instead of being crushed between the buttons. */
 @media (max-width: 480px) {

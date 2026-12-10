@@ -6,7 +6,7 @@
 
 import { state } from './state.js';
 import { kanjiReviewPlan } from './kanji-review-options.js';
-import { getDueItemsCount, getItemStatus, peekItemStatus, getPillarFromKey, getFacetFromKey, resolveItemForKey, isCatchUpMode } from './srs.js?v=20261207-g119';
+import { getDueItemsCount, getItemStatus, peekItemStatus, getPillarFromKey, getFacetFromKey, resolveItemForKey, isCatchUpMode } from './srs.js?v=20261210-overlaps';
 import { getCurrentStreak, getDay } from './daylog.js';
 import { istDateKey } from './time.js';
 import { startDueReview, startLearnNew } from './study.js?v=20261207-againfix2';

@@ -6,7 +6,7 @@ import { getReviewPhase, setReviewPhasePreference } from './review-phase.js';
    ======================================================= */
 
 import { state } from './state.js';
-import { peekItemStatus, getDueItemsCount, getVocabDueSummary, reviewPartOfKey } from './srs.js?v=20261207-g119';
+import { peekItemStatus, getDueItemsCount, getVocabDueSummary, getVocabDueIdCounts, reviewPartOfKey } from './srs.js?v=20261210-overlaps';
 import { startStudy, renderCard, startDueReview, startSavedReviewAgain, startSavedReviewAgainAll, startSavedReviewAgainSelected } from './study.js?v=20261207-againfix2';
 import { loadSavedReviewAgainByLesson } from './review-again-by-lesson.js?v=20261120-retry-by-lesson';
 import { grammarSections } from './grammar-lessons.js';
@@ -543,6 +543,8 @@ const HRD_SEL_KEY = 'n3_home_review_lessons';
 const HRD_PILLAR = 'vocab';
 const HRD_OPEN_KEY = 'n3_home_review_grid_open';
 const HRD_PART_KEY = 'n3_home_review_part';
+const HRD_OV_KEY = 'n3_home_review_include_overlaps';
+const HRD_OPTS_OPEN_KEY = 'n3_home_review_opts_open';
 
 // Global A / B / Both switch (his 14:35 ask: "Yes, but let's not make it
 // lesson wise"). A = kanji-front cards, B = kana-front cards, Both = both.
@@ -586,6 +588,42 @@ function homeReviewEffectiveFilter(sel) {
   return new Set(sel);
 }
 
+// "All lesson words (incl. overlaps)" inside the Review due box (his ask
+// 2026-12-09/10): a picked lesson can count and serve every word on its book
+// list, not only the words that live in that lesson. The option sits behind a
+// collapsed Options row in the Lessons drill-down, never on the open surface,
+// and is remembered like the other review options.
+function homeReviewIncludeOverlaps() {
+  try { return localStorage.getItem(HRD_OV_KEY) === '1'; } catch (_) { return false; }
+}
+
+export function toggleHomeReviewIncludeOverlaps() {
+  const on = Boolean(document.getElementById('hrd-include-overlaps')?.checked);
+  try { localStorage.setItem(HRD_OV_KEY, on ? '1' : '0'); } catch (_) {}
+  renderHomeReviewDue();
+}
+if (typeof window !== 'undefined') window.toggleHomeReviewIncludeOverlaps = toggleHomeReviewIncludeOverlaps;
+
+export function toggleHomeReviewOptions() {
+  let open = false;
+  try {
+    open = localStorage.getItem(HRD_OPTS_OPEN_KEY) !== '1';
+    localStorage.setItem(HRD_OPTS_OPEN_KEY, open ? '1' : '0');
+  } catch (_) {}
+  renderHomeReviewDue();
+}
+if (typeof window !== 'undefined') window.toggleHomeReviewOptions = toggleHomeReviewOptions;
+
+// Every word id a lesson covers: its own words, plus - with the option on - the
+// words on its overlap list. Overlap entries reuse the original word id, so SRS
+// progress stays per word and a card is never counted twice here.
+function homeReviewWordIds(chId, withOverlaps) {
+  const ids = new Set();
+  for (const w of (state.vocabDB[chId] || [])) ids.add(String(w.id));
+  if (withOverlaps) for (const w of ((state.vocabLessonOverlaps || {})[chId] || [])) ids.add(String(w.id));
+  return ids;
+}
+
 export function renderHomeReviewDue() {
   const root = document.getElementById('home-review-due');
   if (!root || !state.stats) return;
@@ -594,6 +632,7 @@ export function renderHomeReviewDue() {
   const partOpts = part === 'both' ? {} : { part };
   const summary = getVocabDueSummary(partOpts);
   const total = summary.total;
+  const withOverlaps = homeReviewIncludeOverlaps();
 
   const partWrap = document.getElementById('hrd-part');
   if (partWrap) {
@@ -606,10 +645,19 @@ export function renderHomeReviewDue() {
   // chapters 31-55 (K1-K25) also count kanji-pillar due for their kanji lesson.
   const keys = [...chapterKeysForGroup(), ...(window.g119ChapterIds ? window.g119ChapterIds() : [])];
   const dueMap = {};
+  // With the option on, one pass keyed by word id feeds every chip: a chip adds
+  // up the due cards of its own list, overlap words included. The All chip and
+  // the total stay the plain everything-due numbers, so ticking it never moves
+  // them.
+  const idc = withOverlaps ? getVocabDueIdCounts(partOpts) : null;
   for (const chId of keys) {
-    const n = Number(chId);
-    const due = (summary.byChapter.get(String(chId)) || 0) + summary.unassigned;
-    dueMap[chId] = due;
+    if (idc) {
+      let n = 0;
+      for (const id of homeReviewWordIds(chId, true)) n += idc.byId.get(id) || 0;
+      dueMap[chId] = n + idc.unassigned;
+    } else {
+      dueMap[chId] = (summary.byChapter.get(String(chId)) || 0) + summary.unassigned;
+    }
   }
 
   // Drop picked lessons that have nothing due left (e.g. right after their
@@ -624,7 +672,20 @@ export function renderHomeReviewDue() {
   }
 
   const filter = homeReviewEffectiveFilter(sel);
-  const count = filter ? summary.unassigned + [...filter].reduce((n, ch) => n + (summary.byChapter.get(String(ch)) || 0), 0) : total;
+  let count;
+  if (!filter) {
+    count = total;
+  } else if (idc) {
+    // Union of the picked lessons' word lists, so a word on two picked lists is
+    // counted once and the bar matches the cards Start serves.
+    const union = new Set();
+    for (const chId of sel) for (const id of homeReviewWordIds(chId, true)) union.add(id);
+    let n = 0;
+    for (const id of union) n += idc.byId.get(id) || 0;
+    count = n + idc.unassigned;
+  } else {
+    count = summary.unassigned + [...filter].reduce((n, ch) => n + (summary.byChapter.get(String(ch)) || 0), 0);
+  }
   let pickedDue = 0;
   for (const chId of sel) pickedDue += dueMap[chId] || 0;
 
@@ -650,7 +711,7 @@ export function renderHomeReviewDue() {
       // line under the grid says they are always included.
       breakdownEl.textContent = '0 due in picked lesson' + (sel.size === 1 ? '' : 's');
     } else if (filter) {
-      breakdownEl.textContent = count + ' of ' + total + ' due · ' + sel.size + ' lesson' + (sel.size === 1 ? '' : 's');
+      breakdownEl.textContent = count + ' of ' + total + ' due · ' + sel.size + ' lesson' + (sel.size === 1 ? '' : 's') + (idc ? ' · incl. overlaps' : '');
     } else {
       breakdownEl.textContent = total + ' word' + (total === 1 ? '' : 's') + ' due' + (part === 'both' ? '' : ' · ' + part);
     }
@@ -658,6 +719,19 @@ export function renderHomeReviewDue() {
 
   const wrap = document.getElementById('hrd-grid-wrap');
   const toggle = document.getElementById('hrd-toggle');
+  // Options drill-down inside the grid: restored on every render so the tick,
+  // the open state and storage never drift apart.
+  let optsOpen = false;
+  try { optsOpen = localStorage.getItem(HRD_OPTS_OPEN_KEY) === '1'; } catch (_) {}
+  const optsToggle = document.getElementById('hrd-opts-toggle');
+  const optsWrap = document.getElementById('hrd-opts');
+  const ovBox = document.getElementById('hrd-include-overlaps');
+  if (ovBox) ovBox.checked = withOverlaps;
+  if (optsWrap) optsWrap.hidden = !optsOpen;
+  if (optsToggle) {
+    optsToggle.setAttribute('aria-expanded', optsOpen ? 'true' : 'false');
+    optsToggle.classList.toggle('open', optsOpen);
+  }
   let open = false;
   try { open = localStorage.getItem(HRD_OPEN_KEY) === '1'; } catch (_) {}
   if (wrap) wrap.hidden = !open;
@@ -851,8 +925,20 @@ if (typeof window !== 'undefined') window.toggleHomeReviewGrid = toggleHomeRevie
 
 export function startHomeDueReview() {
   const sel = homeReviewSelection();
+  if (!sel.size) {
+    startDueReview(HRD_PILLAR, new Set(), homeReviewPartOpts());
+    return;
+  }
   const filter = homeReviewEffectiveFilter(sel);
-  startDueReview(HRD_PILLAR, filter || new Set(), homeReviewPartOpts());
+  const opts = homeReviewPartOpts();
+  if (homeReviewIncludeOverlaps()) {
+    // Serve the picked lessons' full lists, not only the cards whose own
+    // chapter is picked: see getAllDueItems' options.wordIds.
+    const ids = new Set();
+    for (const chId of sel) for (const id of homeReviewWordIds(chId, true)) ids.add(id);
+    opts.wordIds = ids;
+  }
+  startDueReview(HRD_PILLAR, filter, opts);
 }
 if (typeof window !== 'undefined') window.startHomeDueReview = startHomeDueReview;
 

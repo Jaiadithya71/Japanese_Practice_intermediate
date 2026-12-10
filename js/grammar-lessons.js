@@ -12,7 +12,7 @@
 import { grammarDrillContent } from './grammar-card-data.js';
 import { GRAMMAR_FURIGANA } from './grammar-furigana.js';
 import { state } from './state.js';
-import { peekItemStatus } from './srs.js?v=20261207-g119';
+import { peekItemStatus } from './srs.js?v=20261210-overlaps';
 import { beginGistReviewSession } from './gist-sync.js?v=20261207-rlog';
 import { renderCard } from './study.js?v=20261207-againfix2';
 import { showView } from './navigation.js';

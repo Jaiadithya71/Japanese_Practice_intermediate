@@ -6,7 +6,7 @@
    B = English meaning first, recall the pattern (key G119:<n>:en).
    Each set is a pseudo lesson id G1..G4 for the shared review code. */
 import { state } from './state.js';
-import { peekItemStatus } from './srs.js?v=20261207-g119';
+import { peekItemStatus } from './srs.js?v=20261210-overlaps';
 import { beginGistReviewSession } from './gist-sync.js?v=20261207-rlog';
 import { renderCard } from './study.js?v=20261207-againfix2';
 import { showView } from './navigation.js';

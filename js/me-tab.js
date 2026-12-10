@@ -20,7 +20,7 @@ import {
   getPillarFromKey,
   saveStats,
   updateSidebarStats
-} from './srs.js?v=20261207-g119';
+} from './srs.js?v=20261210-overlaps';
 import { getHeatmap30, getCurrentStreak, loadDaylog } from './daylog.js';
 import { loadAttempts } from './reading-times.js';
 import {

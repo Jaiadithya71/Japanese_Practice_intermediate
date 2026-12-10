@@ -6,7 +6,7 @@
 
 import { grammarSections } from './grammar-lessons.js';
 import { state } from './state.js';
-import { getDueItemsCount, peekItemStatus, getItemStatus, getItemStats, toggleItemHard, getPillarFromKey, resolveItemForKey, isKanjiReadingCovered } from './srs.js?v=20261207-g119';
+import { getDueItemsCount, peekItemStatus, getItemStatus, getItemStats, toggleItemHard, getPillarFromKey, resolveItemForKey, isKanjiReadingCovered } from './srs.js?v=20261210-overlaps';
 import { startStudy, startOmniReview, startDueReview } from './study.js?v=20261207-againfix2';
 import { exportBackup, importBackup, restoreSnapshot } from './backup.js';
 import { openSyncSetup } from './gist-sync.js?v=20261207-rlog';

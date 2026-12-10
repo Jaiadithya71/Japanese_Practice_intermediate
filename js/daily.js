@@ -15,7 +15,7 @@ import {
   getItemStats,
   getItemStatus,
   isCatchUpMode
-} from './srs.js?v=20261207-g119';
+} from './srs.js?v=20261210-overlaps';
 import { CHUNK_KANJI } from './kanji-runner.js';
 import {
   BACKLOG_THRESHOLD,
