@@ -4,7 +4,7 @@
    ======================================================= */
 
 import { state } from './state.js';
-import { renderHomeView } from './home.js?v=20261211-g119chips';
+import { renderHomeView } from './home.js?v=20261211-hrdinfo';
 import './today.js';
 import { renderSrsHome } from './home-srs.js';
 import { renderChapterChips, renderVocabList, updateHardWordsView } from './vocab-browser.js?v=20261116-lag1';

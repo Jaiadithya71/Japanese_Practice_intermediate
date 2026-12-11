@@ -391,6 +391,31 @@
   flex: 1; min-width: 0; font-size: 0.72rem; color: var(--text-dim, #7a8099); text-align: right;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
+/* Review due helper line behind a small info dot (2026-12-11, his ask). The
+   plain "1432 words due · A" legend is hidden until the dot is tapped; live
+   state text (caught up, 0 due in a picked lesson, N of M due) still shows by
+   itself, and the dot steps out of the way when there is nothing to reveal.
+   Drawn at 22px but the button keeps a 40x40 tap target. */
+.hrd-info { display: flex; align-items: center; gap: 0.35rem; flex: 1; min-width: 0; justify-content: flex-end; }
+.hrd-info-btn {
+  flex: none; width: 40px; height: 40px; margin: -0.45rem 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: none; cursor: pointer; font-family: inherit;
+}
+.hrd-info-btn > span {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.18));
+  color: var(--text-dim, #7a8099);
+  font-size: 0.72rem; font-weight: 700; font-style: normal; line-height: 1;
+}
+.hrd-info-btn:hover > span,
+.hrd-info-btn[aria-expanded="true"] > span {
+  border-color: var(--accent, #d4af6a); color: var(--accent, #d4af6a);
+}
+.hrd-info .hrd-breakdown { flex: 1; min-width: 0; }
+.hrd-info:not(.has-dot) .hrd-info-btn { display: none; }
+.hrd-info:not(.show-text) .hrd-breakdown { display: none; }
 .hrd-part {
   display: inline-flex; border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: 8px; overflow: hidden; flex: none;
@@ -440,7 +465,8 @@
    to its own full-width line instead of being crushed between the buttons. */
 @media (max-width: 480px) {
   .hrd-row { flex-wrap: wrap; }
-  .hrd-breakdown { flex: 1 1 100%; order: 5; text-align: left; -webkit-line-clamp: 2; }
+  .hrd-info { flex: 1 1 100%; order: 5; justify-content: flex-start; }
+  .hrd-breakdown { flex: 1 1 auto; text-align: left; -webkit-line-clamp: 2; }
 }
 
 /* Saved missed words by lesson, retained locally until the lesson retry clears.

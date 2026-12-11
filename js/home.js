@@ -24,7 +24,21 @@ export function startSingleChapterStudy(chId) {
 }
 if (typeof window !== 'undefined') window.startSingleChapterStudy = startSingleChapterStudy;
 
+// Review due helper line (2026-12-11, his ask): the plain "1432 words due · A"
+// legend now sits behind a small info dot. Tapping the dot reveals the line and
+// it stays until he taps again or re-enters Home; no timer. Live state text
+// ("All caught up", "0 due in picked lesson", "3 of 20 due · 1 lesson") is
+// never hidden, and the dot hides itself when there is nothing to reveal.
+let homeReviewInfoOpen = false;
+
+function toggleHomeReviewInfo() {
+  homeReviewInfoOpen = !homeReviewInfoOpen;
+  renderHomeReviewDue();
+}
+if (typeof window !== 'undefined') window.toggleHomeReviewInfo = toggleHomeReviewInfo;
+
 export function renderHomeView() {
+  homeReviewInfoOpen = false; // the helper line collapses again on re-entering Home
   try { state.studyDirection = localStorage.getItem('n3_home_study_direction') || state.studyDirection; } catch (_) {}
   updateMasteryCounters();
   // Home starts with no lesson selected. Learners choose lessons explicitly or use Select All.
@@ -728,6 +742,16 @@ export function renderHomeReviewDue() {
     } else {
       breakdownEl.textContent = total + ' word' + (total === 1 ? '' : 's') + ' due' + (part === 'both' ? '' : ' · ' + part);
     }
+  }
+
+  const infoWrap = document.getElementById('hrd-info-wrap');
+  if (infoWrap) {
+    const plainLegend = !filter && total > 0;
+    const infoOpen = plainLegend && homeReviewInfoOpen;
+    infoWrap.classList.toggle('has-dot', plainLegend);
+    infoWrap.classList.toggle('show-text', !plainLegend || infoOpen);
+    const infoBtn = document.getElementById('hrd-info');
+    if (infoBtn) infoBtn.setAttribute('aria-expanded', infoOpen ? 'true' : 'false');
   }
 
   const wrap = document.getElementById('hrd-grid-wrap');

@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/base.css?v=20261022-taps" />
   <link rel="stylesheet" href="css/navigation.css" />
-  <link rel="stylesheet" href="css/home.css?v=20261210-overlaps" />
+  <link rel="stylesheet" href="css/home.css?v=20261211-hrdinfo" />
   <link rel="stylesheet" href="css/vocab.css" />
   <link rel="stylesheet" href="css/reader.css?v=20261106-update5" />
   <link rel="stylesheet" href="css/kanji.css?v=20261028-learnbtn" />
@@ -129,7 +129,10 @@
           <button type="button" id="hrd-start" class="hrd-start" onclick="window.startHomeDueReview()">
             <i class="fa-solid fa-bolt"></i><span>Review due</span><strong id="hrd-count" class="hrd-count">0</strong>
           </button>
-          <span id="hrd-breakdown" class="hrd-breakdown"></span>
+          <span id="hrd-info-wrap" class="hrd-info">
+            <button type="button" id="hrd-info" class="hrd-info-btn" aria-expanded="false" aria-controls="hrd-breakdown" aria-label="Show due count details" title="Due count details" onclick="window.toggleHomeReviewInfo()"><span aria-hidden="true">i</span></button>
+            <span id="hrd-breakdown" class="hrd-breakdown"></span>
+          </span>
           <span id="hrd-part" class="hrd-part" role="group" aria-label="Card front">
             <button type="button" data-part="A" title="A: kanji on the front" onclick="window.setHomeReviewPart('A')">A</button>
             <button type="button" data-part="B" title="B: kana on the front" onclick="window.setHomeReviewPart('B')">B</button>
