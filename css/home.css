@@ -441,6 +441,9 @@
 .hrd-grid .due-chip.no-due { opacity: 0.45; }
 .hrd-grid .due-chip.no-due.selected { opacity: 1; }
 .hrd-grid-hint { margin: 0.45rem 0 0; font-size: 0.7rem; color: var(--text-dim, #7a8099); }
+/* The legend paragraph now lives inside the Options drill-down (his S,
+   2026-12-11): it shows only while Options is expanded. */
+.hrd-opts .hrd-grid-hint { margin: 0; }
 /* Review due options drill-down (2026-12-10, his ask): the "All lesson words
    (incl. overlaps)" option lives behind a collapsed Options row inside the
    Lessons grid, never on the open surface. The panel reuses the drill-option
