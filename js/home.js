@@ -624,6 +624,14 @@ function homeReviewWordIds(chId, withOverlaps) {
   return ids;
 }
 
+// A word lesson is one the vocab DB owns. The Grammar 119 sets (G1-G4) ride the
+// same review code but have no word list, so they are counted from the plain
+// per-chapter summary. Without this the overlap option left the G chips at 0 and
+// took them out of the grid (his report, 2026-12-11).
+function homeReviewIsWordLesson(chId) {
+  return Object.prototype.hasOwnProperty.call(state.vocabDB || {}, String(chId));
+}
+
 export function renderHomeReviewDue() {
   const root = document.getElementById('home-review-due');
   if (!root || !state.stats) return;
@@ -651,7 +659,7 @@ export function renderHomeReviewDue() {
   // them.
   const idc = withOverlaps ? getVocabDueIdCounts(partOpts) : null;
   for (const chId of keys) {
-    if (idc) {
+    if (idc && homeReviewIsWordLesson(chId)) {
       let n = 0;
       for (const id of homeReviewWordIds(chId, true)) n += idc.byId.get(id) || 0;
       dueMap[chId] = n + idc.unassigned;
@@ -681,9 +689,12 @@ export function renderHomeReviewDue() {
     // Union of the picked lessons' word lists, so a word on two picked lists is
     // counted once and the bar matches the cards Start serves.
     const union = new Set();
-    for (const chId of sel) for (const id of homeReviewWordIds(chId, true)) union.add(id);
+    for (const chId of sel) if (homeReviewIsWordLesson(chId)) for (const id of homeReviewWordIds(chId, true)) union.add(id);
     let n = 0;
     for (const id of union) n += idc.byId.get(id) || 0;
+    // Picked grammar sets have no word list: their cards come from the plain
+    // summary, so a picked G chip still has a count and Start works.
+    for (const chId of sel) if (!homeReviewIsWordLesson(chId)) n += summary.byChapter.get(String(chId)) || 0;
     count = n + idc.unassigned;
   } else {
     count = summary.unassigned + [...filter].reduce((n, ch) => n + (summary.byChapter.get(String(ch)) || 0), 0);
