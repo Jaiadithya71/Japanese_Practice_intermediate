@@ -293,13 +293,21 @@ function scheduleSyncRetry(problem) {
 }
 
 // ---- Sync reports Instinct can read -----------------------------------------
-// The failure itself happens inside the phone's browser and nothing server-side
-// sees it, so a report is written to a small public Gist on his own account:
-// classification, HTTP status, the app's own diagnostic line, timestamp and
-// build id. No token, no Gist contents, no study data. Capped at the last
-// REPORT_MAX_ENTRIES entries, one write per distinct failure per 10 minutes.
+// A sync failure happens inside the phone's browser, so nothing server-side
+// ever sees it. Each failure is therefore reported on two channels:
+//   1. a public ntfy topic (no account, no cost) - works even when the saved
+//      token is dead or GitHub is unreachable, which are the two failures that
+//      matter most;
+//   2. a small public Gist on his own account, when the saved token can write
+//      one, which keeps a permanent copy.
+// Each report carries only the classification, HTTP status, the app's own
+// diagnostic line, a timestamp and the build id. No token, no Gist contents,
+// no study data. Capped at the last REPORT_MAX_ENTRIES entries, one write per
+// distinct failure per 10 minutes.
 const REPORT_FILENAME = 'nihongo-n3-sync-report.json';
 const REPORT_GIST_KEY = 'n3_report_gist_id';
+const REPORT_TOPIC = 'n3syncjai-2f4c9d1a6b70';
+const REPORT_HISTORY_KEY = 'n3_sync_report_history';
 const REPORT_LAST_KEY = 'n3_report_last_sent';
 const REPORT_MAX_ENTRIES = 10;
 const REPORT_MIN_INTERVAL_MS = 10 * 60 * 1000;
@@ -320,11 +328,16 @@ function redactReportText(value) {
     .slice(0, 600);
 }
 
+function readReportHistory() {
+  try {
+    const list = JSON.parse(localStorage.getItem(REPORT_HISTORY_KEY) || '[]');
+    return Array.isArray(list) ? list.filter(item => item && item.at).slice(0, REPORT_MAX_ENTRIES) : [];
+  } catch (_) { return []; }
+}
+
 async function sendSyncReport(problem) {
   try {
-    const { pat, gistId } = creds();
-    if (!pat || !gistId || !problem) return; // nothing to write with, or no real failure
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    if (!problem) return;
     const statusMatch = String(problem.detail || '').match(/HTTP (\d{3})/);
     const entry = {
       at: new Date().toISOString(),
@@ -340,6 +353,20 @@ async function sendSyncReport(problem) {
       localStorage.setItem(REPORT_LAST_KEY, JSON.stringify({ signature, at: Date.now() }));
     } catch (_) { /* a full store only costs us the duplicate check */ }
 
+    const next = [entry, ...readReportHistory()].slice(0, REPORT_MAX_ENTRIES);
+    try { localStorage.setItem(REPORT_HISTORY_KEY, JSON.stringify(next)); } catch (_) {}
+
+    // Channel 1: public topic. No token needed, so it still lands when the
+    // token is rejected or GitHub cannot be reached from this network.
+    fetch(`https://ntfy.sh/${REPORT_TOPIC}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ app: 'nihongo-n3', build: entry.build, entries: next })
+    }).catch(() => {});
+
+    // Channel 2: permanent copy in a Gist, only when the saved token can write.
+    const { pat, gistId } = creds();
+    if (!pat || !gistId) return;
     let reportGistId = null;
     try { reportGistId = localStorage.getItem(REPORT_GIST_KEY); } catch (_) {}
     if (!reportGistId) {
@@ -350,23 +377,6 @@ async function sendSyncReport(problem) {
       reportGistId = found ? found.id : null;
       if (reportGistId) { try { localStorage.setItem(REPORT_GIST_KEY, reportGistId); } catch (_) {} }
     }
-
-    let entries = [];
-    if (reportGistId) {
-      const readRes = await fetch(`${API}/gists/${reportGistId}?t=${Date.now()}`, { headers: headers(pat) });
-      if (readRes.ok) {
-        const data = await readRes.json().catch(() => null);
-        const file = data && data.files && data.files[REPORT_FILENAME];
-        if (file && typeof file.content === 'string' && !file.truncated) {
-          try {
-            const parsed = JSON.parse(file.content);
-            if (Array.isArray(parsed)) entries = parsed;
-          } catch (_) { /* a damaged report file is replaced, not merged */ }
-        }
-      }
-    }
-
-    const next = [entry, ...entries.filter(item => item && item.at)].slice(0, REPORT_MAX_ENTRIES);
     const content = JSON.stringify(next, null, 1);
     const writeRes = reportGistId
       ? await fetch(`${API}/gists/${reportGistId}`, { method: 'PATCH', headers: headers(pat, true), body: JSON.stringify({ files: { [REPORT_FILENAME]: { content } } }) })
@@ -1172,4 +1182,4 @@ export function initSyncUI() {
     if (dirty) setStatus('pending', 'Review interrupted · saved locally');
   }
   if (pat && gistId) gistLoadStats();
-            }
+         }
