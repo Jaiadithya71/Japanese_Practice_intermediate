@@ -272,6 +272,7 @@ function reportSyncProblem(error, fullText) {
   setStatus('error', problem.headline);
   if (typeof window !== 'undefined' && window.__n3SyncStatus) window.__n3SyncStatus.detail = problem.detail;
   scheduleSyncRetry(problem);
+  sendSyncReport(problem);
   return problem;
 }
 
@@ -289,6 +290,101 @@ function scheduleSyncRetry(problem) {
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
     gistLoadStats();
   }, delay);
+}
+
+// ---- Sync reports Instinct can read -----------------------------------------
+// The failure itself happens inside the phone's browser and nothing server-side
+// sees it, so a report is written to a small public Gist on his own account:
+// classification, HTTP status, the app's own diagnostic line, timestamp and
+// build id. No token, no Gist contents, no study data. Capped at the last
+// REPORT_MAX_ENTRIES entries, one write per distinct failure per 10 minutes.
+const REPORT_FILENAME = 'nihongo-n3-sync-report.json';
+const REPORT_GIST_KEY = 'n3_report_gist_id';
+const REPORT_LAST_KEY = 'n3_report_last_sent';
+const REPORT_MAX_ENTRIES = 10;
+const REPORT_MIN_INTERVAL_MS = 10 * 60 * 1000;
+
+function currentBuildTag() {
+  try {
+    const el = document.querySelector('script[type="module"][src*="main.js"]');
+    const match = el && el.src.match(/[?&]v=([^&]+)/);
+    return match ? match[1].slice(0, 40) : 'unknown';
+  } catch (_) { return 'unknown'; }
+}
+
+function redactReportText(value) {
+  return String(value == null ? '' : value)
+    .replace(/gh[pousr]_[A-Za-z0-9]{16,}/g, '[redacted]')
+    .replace(/github_pat_[A-Za-z0-9_]{20,}/g, '[redacted]')
+    .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')
+    .slice(0, 600);
+}
+
+async function sendSyncReport(problem) {
+  try {
+    const { pat, gistId } = creds();
+    if (!pat || !gistId || !problem) return; // nothing to write with, or no real failure
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const statusMatch = String(problem.detail || '').match(/HTTP (\d{3})/);
+    const entry = {
+      at: new Date().toISOString(),
+      build: currentBuildTag(),
+      kind: String(problem.kind || 'unknown').slice(0, 40),
+      status: statusMatch ? Number(statusMatch[1]) : null,
+      detail: redactReportText(problem.detail)
+    };
+    const signature = `${entry.kind}|${entry.status}|${entry.detail}`;
+    try {
+      const last = JSON.parse(localStorage.getItem(REPORT_LAST_KEY) || 'null');
+      if (last && last.signature === signature && Date.now() - (last.at || 0) < REPORT_MIN_INTERVAL_MS) return;
+      localStorage.setItem(REPORT_LAST_KEY, JSON.stringify({ signature, at: Date.now() }));
+    } catch (_) { /* a full store only costs us the duplicate check */ }
+
+    let reportGistId = null;
+    try { reportGistId = localStorage.getItem(REPORT_GIST_KEY); } catch (_) {}
+    if (!reportGistId) {
+      const listRes = await fetch(`${API}/gists?per_page=100&t=${Date.now()}`, { headers: headers(pat) });
+      if (!listRes.ok) return;
+      const gists = await listRes.json();
+      const found = Array.isArray(gists) ? gists.find(g => g && g.files && g.files[REPORT_FILENAME]) : null;
+      reportGistId = found ? found.id : null;
+      if (reportGistId) { try { localStorage.setItem(REPORT_GIST_KEY, reportGistId); } catch (_) {} }
+    }
+
+    let entries = [];
+    if (reportGistId) {
+      const readRes = await fetch(`${API}/gists/${reportGistId}?t=${Date.now()}`, { headers: headers(pat) });
+      if (readRes.ok) {
+        const data = await readRes.json().catch(() => null);
+        const file = data && data.files && data.files[REPORT_FILENAME];
+        if (file && typeof file.content === 'string' && !file.truncated) {
+          try {
+            const parsed = JSON.parse(file.content);
+            if (Array.isArray(parsed)) entries = parsed;
+          } catch (_) { /* a damaged report file is replaced, not merged */ }
+        }
+      }
+    }
+
+    const next = [entry, ...entries.filter(item => item && item.at)].slice(0, REPORT_MAX_ENTRIES);
+    const content = JSON.stringify(next, null, 1);
+    const writeRes = reportGistId
+      ? await fetch(`${API}/gists/${reportGistId}`, { method: 'PATCH', headers: headers(pat, true), body: JSON.stringify({ files: { [REPORT_FILENAME]: { content } } }) })
+      : await fetch(`${API}/gists`, {
+          method: 'POST',
+          headers: headers(pat, true),
+          body: JSON.stringify({
+            description: 'Nihongo N3 app - sync status reports (auto-written by the app, no study data)',
+            public: true,
+            files: { [REPORT_FILENAME]: { content } }
+          })
+        });
+    if (writeRes && writeRes.ok) {
+      const saved = await writeRes.json().catch(() => null);
+      const id = (saved && saved.id) || reportGistId;
+      if (id) { try { localStorage.setItem(REPORT_GIST_KEY, id); } catch (_) {} }
+    }
+  } catch (_) { /* a failed report must never affect the study app */ }
 }
 
 function itemScore(s) {
@@ -515,6 +611,7 @@ async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = chan
       rememberSyncProblem(problem);
       renderSyncProblem(problem);
       setStatus('error', problem.headline);
+      sendSyncReport(problem);
       console.info('[n3-sync] Local size diagnostic:', localStatsSizeDiagnostic(payload));
       return false;
     }
@@ -1075,4 +1172,4 @@ export function initSyncUI() {
     if (dirty) setStatus('pending', 'Review interrupted · saved locally');
   }
   if (pat && gistId) gistLoadStats();
-         }
+            }
