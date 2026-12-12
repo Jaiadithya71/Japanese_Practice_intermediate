@@ -7,7 +7,7 @@
 import { STORAGE_KEY } from './config.js';
 import { state } from './state.js';
 import { updateSidebarStats, isPristinePlaceholder, prunePlaceholderStats } from './srs.js?v=20261210-overlaps';
-import { encodeStats, decodeStatsText } from './stats-codec.js';
+import { packStatsText, unpackStatsText } from './stats-codec.js';
 import { getDay, loadDaylog, saveDaylog } from './daylog.js';
 import { loadAttempts, mergeAttempts, parseAttemptsText } from './reading-times.js';
 import { loadRounds, mergeRounds, parseRoundsText } from './round-log.js?v=20261207-round-log2';
@@ -464,7 +464,7 @@ function refreshViews() {
   }
 }
 
-function serializeStats() {
+async function serializeStats() {
   if (!state.stats || typeof state.stats !== 'object' || Array.isArray(state.stats)) {
     throw new Error('Local progress is not a valid stats object; nothing was written.');
   }
@@ -472,7 +472,7 @@ function serializeStats() {
   // carry no progress; leave them out so the Gist itself shrinks on this push.
   prunePlaceholderStats(state.stats);
   // A versioned schema compacts repeated field names/defaults; codec round-trip validation is lossless.
-  return encodeStats(state.stats);
+  return packStatsText(state.stats);
 }
 
 function formatBytes(bytes) {
@@ -582,7 +582,7 @@ async function getRemoteContent(pat, gistId) {
 async function parseRemoteStats(content) {
   let remote;
   try {
-    remote = decodeStatsText(content); // accepts legacy verbose stats and the compact versioned envelope
+    remote = await unpackStatsText(content); // accepts legacy verbose, compact, and gzip-packed payloads
   } catch (e) {
     if (e instanceof SyntaxError) {
       e.remoteStatsParse = true;
@@ -612,7 +612,7 @@ async function push(pat, gistId, allowCorruptRemote = false) {
 async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = changeRevision) {
   let payload;
   try {
-    payload = serializeStats();
+    payload = await serializeStats();
     const payloadBytes = new TextEncoder().encode(payload).length;
     if (payloadBytes >= MAX_SYNC_BYTES) {
       const problem = classifySyncProblem(new Error('Progress file is over the Gist 1 MiB limit'));
@@ -1074,7 +1074,7 @@ export async function connectGist() {
       if (g.files && g.files[GIST_FILENAME]) { gistId = g.id; break; }
     }
     if (!gistId) {
-      const initialPayload = serializeStats();
+      const initialPayload = await serializeStats();
       if (new TextEncoder().encode(initialPayload).length >= MAX_SYNC_BYTES) {
         throw new Error(localStatsTooLargeMessage(initialPayload));
       }
@@ -1182,4 +1182,4 @@ export function initSyncUI() {
     if (dirty) setStatus('pending', 'Review interrupted · saved locally');
   }
   if (pat && gistId) gistLoadStats();
-         }
+     }
