@@ -118,6 +118,177 @@ function setStatus(kind, text) {
     homeState.title = canRetry ? `${text} · tap to retry` : text;
     homeState.innerHTML = `<i class="fa-solid ${icons[kind] || icons.idle}"></i><span>${labels[kind] || 'Sync'}</span>`;
   }
+  if (kind === 'ok') {
+    lastSyncProblem = null;
+    syncRetryAttempts = 0;
+    rememberSyncProblem(null);
+    renderSyncProblem(null);
+  }
+}
+
+
+// ---- Why a sync failed, in one sentence -------------------------------------
+// A failure used to show only "Sync error": the reason lived in a title tooltip
+// that a phone cannot show, so the cause was invisible on the device that had
+// it. Every failure now maps to one plain sentence and one next step, shown on
+// the Home status strip and in the Sync panel, with the raw diagnostic kept
+// for a screenshot.
+const SYNC_PROBLEM_KEY = 'n3_sync_problem_v1';
+const SYNC_RETRY_DELAYS_MS = [15000, 60000, 180000];
+let lastSyncProblem = null;
+let syncRetryTimer = null;
+let syncRetryAttempts = 0;
+
+function classifySyncProblem(error) {
+  const name = (error && error.name) || 'Error';
+  const message = String((error && error.message) || 'unknown');
+  const statusMatch = message.match(/HTTP (\d{3})/);
+  const status = statusMatch ? Number(statusMatch[1]) : 0;
+  const detail = `${name}: ${message}`;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { kind: 'offline', transient: true, detail,
+      headline: 'Offline - progress is saved on this device',
+      action: 'Sync resumes by itself when this device is back online.' };
+  }
+  if (status === 401) {
+    return { kind: 'token', transient: false, detail,
+      headline: 'GitHub rejected the saved token',
+      action: 'Tokens expire. Create a new classic token with only the gist scope, then paste it under Sync settings.' };
+  }
+  if (status === 403) {
+    return { kind: 'forbidden', transient: true, detail,
+      headline: 'GitHub refused the request (rate limit or token scope)',
+      action: 'Nothing was lost; it retries by itself. If it keeps failing, paste a fresh gist-scope token under Sync settings.' };
+  }
+  if (status === 404) {
+    return { kind: 'missing', transient: false, detail,
+      headline: 'The progress Gist is not reachable with this token',
+      action: 'The token must belong to the account that owns the Gist. Reconnect under Sync settings.' };
+  }
+  if (status >= 500) {
+    return { kind: 'server', transient: true, detail,
+      headline: 'GitHub had a server error',
+      action: 'Nothing was lost; it retries by itself.' };
+  }
+  if (/too large|1 MiB/i.test(message)) {
+    return { kind: 'toolarge', transient: false, detail,
+      headline: 'Progress file is over the Gist 1 MiB limit',
+      action: 'Progress stays on this device; the file needs trimming before it can sync again.' };
+  }
+  if (/truncated/i.test(message)) {
+    return { kind: 'truncated', transient: false, detail,
+      headline: 'The copy on GitHub is too large to read back',
+      action: 'Tap Sync Now to rewrite it from this device.' };
+  }
+  if (name === 'QuotaExceededError' || /quota|setItem/i.test(message)) {
+    return { kind: 'storage', transient: false, detail,
+      headline: 'This browser is out of storage space',
+      action: 'Free space on the device, then tap retry.' };
+  }
+  if (name === 'TypeError' || /failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
+    return { kind: 'network', transient: true, detail,
+      headline: 'GitHub cannot be reached from this network',
+      action: 'Progress is saved on this device. Switch to mobile data, then tap Sync error to retry.' };
+  }
+  return { kind: 'unknown', transient: false, detail,
+    headline: 'Sync stopped',
+    action: 'Tap retry. The details below can be sent to Instinct.' };
+}
+
+function rememberSyncProblem(problem) {
+  try {
+    if (problem) localStorage.setItem(SYNC_PROBLEM_KEY, JSON.stringify({ ...problem, at: Date.now() }));
+    else localStorage.removeItem(SYNC_PROBLEM_KEY);
+  } catch (_) { /* storage may be full; the on-screen note still shows */ }
+}
+
+function homeSyncNote() {
+  if (typeof document === 'undefined' || !document.getElementById) return null;
+  const strip = document.getElementById('home-status-strip');
+  if (!strip) return null;
+  let note = document.getElementById('home-sync-note');
+  if (!note) {
+    note = document.createElement('div');
+    note.id = 'home-sync-note';
+    note.style.cssText = 'flex-basis:100%;order:9;font-size:.72rem;line-height:1.35;color:#f87171;margin:.15rem 0 0';
+    strip.appendChild(note);
+  }
+  return note;
+}
+
+function syncProblemPanel() {
+  if (typeof document === 'undefined' || !document.getElementById) return null;
+  const connected = document.getElementById('n3s-connected');
+  if (!connected) return null;
+  let panel = document.getElementById('n3s-problem');
+  if (!panel) {
+    panel = document.createElement('p');
+    panel.id = 'n3s-problem';
+    panel.className = 'n3s-hide';
+    panel.style.cssText = 'font-size:.8rem;margin:.4rem 0';
+    const row = connected.querySelector('.n3s-row');
+    if (row) connected.insertBefore(panel, row); else connected.appendChild(panel);
+  }
+  return panel;
+}
+
+function renderSyncProblem(problem) {
+  const note = homeSyncNote();
+  if (note) {
+    if (problem) {
+      note.style.display = '';
+      note.textContent = `${problem.headline}. ${problem.action}`;
+    } else {
+      note.textContent = '';
+      note.style.display = 'none';
+    }
+  }
+  const panel = syncProblemPanel();
+  if (panel) {
+    if (problem) {
+      panel.classList.remove('n3s-hide');
+      panel.textContent = '';
+      const head = document.createElement('strong');
+      head.textContent = problem.headline + '. ';
+      const action = document.createElement('span');
+      action.textContent = problem.action;
+      const detail = document.createElement('code');
+      detail.textContent = problem.detail || '';
+      detail.style.cssText = 'display:block;margin-top:.35rem;font-size:.7rem;word-break:break-word;color:#9aa3b2';
+      panel.append(head, action, detail);
+    } else {
+      panel.classList.add('n3s-hide');
+      panel.textContent = '';
+    }
+  }
+}
+
+function reportSyncProblem(error, fullText) {
+  const problem = classifySyncProblem(error);
+  if (fullText) problem.detail = fullText;
+  lastSyncProblem = problem;
+  rememberSyncProblem(problem);
+  renderSyncProblem(problem);
+  setStatus('error', problem.headline);
+  if (typeof window !== 'undefined' && window.__n3SyncStatus) window.__n3SyncStatus.detail = problem.detail;
+  scheduleSyncRetry(problem);
+  return problem;
+}
+
+// Transient failures (network, GitHub 5xx, rate limit) retry on their own so a
+// bad moment on the train does not leave a red badge waiting for the user.
+function scheduleSyncRetry(problem) {
+  if (!problem || !problem.transient) return;
+  if (syncRetryTimer || syncRetryAttempts >= SYNC_RETRY_DELAYS_MS.length) return;
+  const delay = SYNC_RETRY_DELAYS_MS[syncRetryAttempts];
+  syncRetryAttempts += 1;
+  syncRetryTimer = setTimeout(() => {
+    syncRetryTimer = null;
+    const { pat, gistId } = creds();
+    if (!pat || !gistId || isReviewActive()) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    gistLoadStats();
+  }, delay);
 }
 
 function itemScore(s) {
@@ -338,7 +509,12 @@ async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = chan
     payload = serializeStats();
     const payloadBytes = new TextEncoder().encode(payload).length;
     if (payloadBytes >= MAX_SYNC_BYTES) {
-      setStatus('error', localStatsTooLargeMessage(payload));
+      const problem = classifySyncProblem(new Error('Progress file is over the Gist 1 MiB limit'));
+      problem.detail = localStatsSizeDiagnostic(payload);
+      lastSyncProblem = problem;
+      rememberSyncProblem(problem);
+      renderSyncProblem(problem);
+      setStatus('error', problem.headline);
       console.info('[n3-sync] Local size diagnostic:', localStatsSizeDiagnostic(payload));
       return false;
     }
@@ -357,7 +533,7 @@ async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = chan
     }
   } catch (e) {
     if (!(allowCorruptRemote && e.remoteStatsRepair === true)) {
-      setStatus('error', 'Sync blocked: ' + e.message);
+      reportSyncProblem(e, 'Sync blocked: ' + e.message);
       return false;
     }
   }
@@ -390,12 +566,12 @@ async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = chan
         return true;
       }
       if (res.status >= 400 && res.status < 500) {
-        setStatus('error', `Sync failed: HTTP ${res.status}`);
+        reportSyncProblem(new Error(`HTTP ${res.status}`), `Sync failed: HTTP ${res.status}`);
         return false;
       }
       throw new Error(`HTTP ${res.status}`);
     } catch (e) {
-      if (i === delays.length) { setStatus('error', `Sync failed: ${e.message}`); return false; }
+      if (i === delays.length) { reportSyncProblem(e, `Sync failed: ${e.message}`); return false; }
       setStatus('saving', 'Retrying…');
       await new Promise(r => setTimeout(r, delays[i]));
     }
@@ -656,7 +832,13 @@ export async function gistLoadStats(options = {}) {
   if (!pat || !gistId) {
     setStatus('idle', 'Sync off · saved on this device');
     if (localStorage.getItem(PAT_KEY) === '' || localStorage.getItem(GIST_ID_KEY) === '') {
-      setStatus('error', 'Sync settings need attention: re-enter your GitHub token and Gist ID.');
+      const problem = { kind: 'config', transient: false, headline: 'Sync is not connected',
+        action: 'Open Sync settings and paste a GitHub token with only the gist scope.',
+        detail: 'The token or Gist ID saved in this browser is empty.' };
+      lastSyncProblem = problem;
+      rememberSyncProblem(problem);
+      renderSyncProblem(problem);
+      setStatus('error', problem.headline);
     }
     return;
   }
@@ -735,7 +917,7 @@ export async function gistLoadStats(options = {}) {
       authorizedGist = `request failed: ${requestError.message || requestError.name || 'unknown'}`;
     }
     const diag = ` [${e.name || 'Error'}: ${e.message || 'unknown'}; Gist ID set; token set; online ${navigator.onLine ? 'yes' : 'no'}; GitHub API no auth ${unauthenticatedApi}; GitHub API auth ${authorizedApi}; Gist no auth ${unauthenticatedGist}; stats file ${publicGistFile}; Gist auth ${authorizedGist}]`;
-    setStatus('error', `Sync error: ${e.message}${diag}`);
+    reportSyncProblem(e, `Sync error: ${e.message}${diag}`);
   }
 }
 
@@ -748,6 +930,7 @@ export function openSyncSetup() {
   if (pat && gistId) {
     const info = document.getElementById('n3s-info');
     if (info) info.textContent = `Connected to your private N3 Gist (${gistId.slice(0, 8)}…).`;
+    renderSyncProblem(lastSyncProblem);
   }
   document.getElementById('n3s-overlay').classList.remove('n3s-hide');
 }
@@ -892,4 +1075,4 @@ export function initSyncUI() {
     if (dirty) setStatus('pending', 'Review interrupted · saved locally');
   }
   if (pat && gistId) gistLoadStats();
-}
+         }
