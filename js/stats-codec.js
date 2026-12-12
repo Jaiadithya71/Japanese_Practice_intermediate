@@ -164,3 +164,55 @@ export function decodeStatsText(content) {
   }
   return decodeStatsPayload(parsed);
 }
+
+// ---- Wire packing -----------------------------------------------------------
+// GitHub truncates a Gist file's content in the API response once the file grows
+// past roughly a megabyte, and a truncated progress file cannot be merged, so
+// sync stops working entirely. The compact envelope is gzipped before it is
+// stored: lossless, and a small fraction of the size. Payloads written before
+// this change still decode as they are.
+const PACKED_PREFIX = 'n3gz:';
+
+function bytesToBase64(bytes) {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(text) {
+  const binary = atob(text);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+export async function packStatsText(stats) {
+  const payload = encodeStats(stats);
+  if (typeof CompressionStream === 'undefined' || typeof Blob === 'undefined') return payload;
+  try {
+    const stream = new Blob([new TextEncoder().encode(payload)]).stream().pipeThrough(new CompressionStream('gzip'));
+    const packed = new Uint8Array(await new Response(stream).arrayBuffer());
+    const text = PACKED_PREFIX + bytesToBase64(packed);
+    if (text.length >= payload.length) return payload; // nothing gained, keep it plain
+    const roundTrip = await unpackStatsText(text);
+    if (!jsonEqual(stats, roundTrip)) throw new Error('Packed progress did not round-trip; nothing was written.');
+    return text;
+  } catch (error) {
+    if (/did not round-trip/.test(String(error && error.message))) throw error;
+    return payload; // no compression available: store the plain envelope
+  }
+}
+
+export async function unpackStatsText(content) {
+  const text = typeof content === 'string' ? content : '';
+  if (!text.startsWith(PACKED_PREFIX)) return decodeStatsText(text);
+  if (typeof DecompressionStream === 'undefined' || typeof Blob === 'undefined') {
+    throw new Error('This browser cannot read the compressed progress file; update the app.');
+  }
+  const stream = new Blob([base64ToBytes(text.slice(PACKED_PREFIX.length))]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const payload = await new Response(stream).text();
+  return decodeStatsText(payload);
+}
