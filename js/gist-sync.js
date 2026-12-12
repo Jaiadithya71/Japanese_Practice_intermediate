@@ -309,6 +309,7 @@ const REPORT_GIST_KEY = 'n3_report_gist_id';
 const REPORT_TOPIC = 'n3syncjai-2f4c9d1a6b70';
 const REPORT_HISTORY_KEY = 'n3_sync_report_history';
 const REPORT_LAST_KEY = 'n3_report_last_sent';
+const REPORT_CODE = 'sync-r2-gzip';
 const REPORT_MAX_ENTRIES = 10;
 const REPORT_MIN_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -343,6 +344,7 @@ async function sendSyncReport(problem) {
       at: new Date().toISOString(),
       build: currentBuildTag(),
       kind: String(problem.kind || 'unknown').slice(0, 40),
+      code: REPORT_CODE,
       status: statusMatch ? Number(statusMatch[1]) : null,
       detail: redactReportText(problem.detail)
     };
@@ -1182,4 +1184,4 @@ export function initSyncUI() {
     if (dirty) setStatus('pending', 'Review interrupted · saved locally');
   }
   if (pat && gistId) gistLoadStats();
-     }
+           }
