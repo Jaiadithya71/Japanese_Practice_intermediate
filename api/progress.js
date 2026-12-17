@@ -1,7 +1,8 @@
 /* Per-user progress for the N3 app, kept in Upstash Redis.
 
-   GET  -> { data }  the stored payload for the signed-in user, or null
-   POST -> { data }  replaces it
+   GET    -> { data }  the stored payload for the signed-in user, or null
+   POST   -> { data }  replaces it
+   DELETE -> { deleted: true }  removes this account's stored progress
 
    The payload is the same compressed text the app already writes to a Gist
    (gzipped, base64), wrapped in a small JSON envelope with the activity log.
@@ -25,6 +26,14 @@ async function kvGet(key) {
   return typeof body.result === 'string' ? body.result : null;
 }
 
+async function kvDel(key) {
+  const res = await fetch(`${KV_URL}/del/${encodeURIComponent(key)}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${KV_TOKEN}` },
+  });
+  if (!res.ok) throw new Error(`store delete failed (HTTP ${res.status})`);
+}
+
 async function kvSet(key, value) {
   const res = await fetch(`${KV_URL}/set/${encodeURIComponent(key)}`, {
     method: 'POST',
@@ -44,6 +53,10 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       return res.status(200).json({ data: await kvGet(key) });
+    }
+    if (req.method === 'DELETE') {
+      await kvDel(key);
+      return res.status(200).json({ deleted: true });
     }
     if (req.method === 'POST') {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
