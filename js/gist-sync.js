@@ -404,7 +404,7 @@ function itemScore(s) {
 }
 
 // Merge remote stats into local: newer lastSeen wins; if tied, the entry with more reviews wins.
-function mergeStats(remote) {
+export function mergeStats(remote) {
   let changed = false;
   Object.entries(remote || {}).forEach(([key, rs]) => {
     const ls = state.stats[key];
@@ -428,7 +428,7 @@ function mergeStats(remote) {
 
 // Per-day activity (heatmap, streak, daily review counts) lives in its own Gist file and merges by max,
 // so a device never lowers a day's count and nothing is lost when two devices have diverged.
-function mergeDaylogMax(remoteText) {
+export function mergeDaylogMax(remoteText) {
   if (!remoteText) return false;
   let remote;
   try { remote = JSON.parse(remoteText); } catch (_) { return false; }
@@ -458,7 +458,7 @@ async function backupBeforeFirstDaylogMerge() {
   } catch (e) { console.warn('[n3-sync] pre-sync backup failed:', e.message); }
 }
 
-function refreshViews() {
+export function refreshViews() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats));
   updateSidebarStats();
   if (state.currentView && state.currentView !== 'study' && typeof window.showView === 'function') {
@@ -466,7 +466,7 @@ function refreshViews() {
   }
 }
 
-async function serializeStats() {
+export async function serializeStats() {
   if (!state.stats || typeof state.stats !== 'object' || Array.isArray(state.stats)) {
     throw new Error('Local progress is not a valid stats object; nothing was written.');
   }
@@ -581,7 +581,7 @@ async function getRemoteContent(pat, gistId) {
   return content;
 }
 
-async function parseRemoteStats(content) {
+export async function parseRemoteStats(content) {
   let remote;
   try {
     remote = await unpackStatsText(content); // accepts legacy verbose, compact, and gzip-packed payloads
@@ -690,6 +690,10 @@ async function pushOnce(pat, gistId, allowCorruptRemote = false, revision = chan
 
 // Local review progress is queued; only an explicit review end or Sync Now writes the Gist.
 export function scheduleGistSave() {
+  // The same save event feeds the optional account sync, which needs no token.
+  if (typeof window !== 'undefined' && typeof window.__n3CloudSchedule === 'function') {
+    try { window.__n3CloudSchedule(); } catch (_) {}
+  }
   const { pat, gistId } = creds();
   if (!pat || !gistId) return;
   dirty = true;
@@ -904,6 +908,11 @@ export function beginGistReviewSession() {
 }
 
 export async function endGistReviewSession() {
+  // One hook for every session end: the account sync flushes, and a first-time
+  // visitor is offered the optional sign-in once.
+  if (typeof window !== 'undefined' && typeof window.__n3CloudSessionEnded === 'function') {
+    try { window.__n3CloudSessionEnded(); } catch (_) {}
+  }
   if (!reviewSessionActive) return false;
   reviewSessionActive = false;
   if (typeof window !== 'undefined') window.__n3ReviewSessionActive = false;
