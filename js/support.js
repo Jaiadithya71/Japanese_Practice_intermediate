@@ -66,8 +66,14 @@ function wireFeedback(root) {
       if (res.status === 401) { msg.textContent = 'Signed out. Sign in above and try again.'; msg.className = 'n3f-msg bad'; return; }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       text.value = '';
-      msg.textContent = 'Sent. Thank you.';
-      msg.className = 'n3f-msg good';
+      // The owner's list of what people sent lives in the same block; rebuild it
+      // so a note that just landed is visible without closing Settings.
+      if (typeof window.n3RefreshSupport === 'function') {
+        try { await window.n3RefreshSupport(); } catch (_) { /* the note is already stored */ }
+      }
+      const live = root.querySelector('#n3f-msg') || msg;
+      live.textContent = 'Sent. Thank you.';
+      live.className = 'n3f-msg good';
     } catch (_) {
       msg.textContent = 'Could not send. Try again in a moment.';
       msg.className = 'n3f-msg bad';
