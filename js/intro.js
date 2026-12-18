@@ -86,6 +86,7 @@ function injectStyle() {
   .n3i-hint{display:flex;align-items:flex-start;gap:.55rem;margin:.5rem 0 .85rem;padding:.6rem .7rem;border:1px solid rgba(212,175,106,.3);border-radius:12px;background:rgba(212,175,106,.07)}
   .n3i-hint p{margin:0;font-size:.78rem;line-height:1.45;color:#c7cddd;flex:1}
   .n3i-x{border:0;background:none;color:var(--text-muted);font-size:1rem;line-height:1;cursor:pointer;padding:.1rem .2rem}
+  @media(max-width:900px){.n3i-hint{padding-right:.6rem}.n3i-x{display:none}}
   .n3i-overlay{position:fixed;inset:0;z-index:9997;background:rgba(4,6,12,.74);display:flex;align-items:flex-end;justify-content:center}
   @media(min-width:700px){.n3i-overlay{align-items:center;padding:1rem}}
   .n3i-sheet{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--bg2);border:1px solid var(--border-strong);border-radius:20px 20px 0 0;padding:1.05rem 1.05rem 1.3rem;color:var(--text)}
@@ -174,6 +175,15 @@ function renderHint(viewId) {
     saveState(next);
     bar.remove();
   };
+  // The floating sync pill sits at the top right of most views on a phone and
+  // would cover the bar, so the bar steps below it when that pill is visible.
+  try {
+    const pill = document.getElementById('n3sync-mobile');
+    const pillVisible = pill && getComputedStyle(pill).display !== 'none';
+    if (pillVisible && window.matchMedia('(max-width: 900px)').matches) {
+      bar.style.marginTop = '2.5rem';
+    }
+  } catch (_) { /* layout hint only */ }
   host.insertBefore(bar, host.firstChild);
   // Recorded straight away: the hint is shown once, whether or not it is dismissed.
   saveState({ ...state, hints: { ...seen, [viewId]: 1 } });
