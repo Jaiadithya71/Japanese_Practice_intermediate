@@ -224,7 +224,8 @@ function gradeTableHTML() {
     <p class="n3i-gfoot">A brand-new card first repeats inside the session until you get it right twice, then joins the ladder. Past 30 days the gap multiplies by about 2.5 each time, and nothing is scheduled beyond your exam date.</p>`;
 }
 
-/* The same table, one tap away for the rest of the session. */
+/* The same table, one tap away for the rest of the session. It opens over the
+   session, so the card and the grade row underneath are never re-laid out. */
 function ensureGradeHelp(controls) {
   if (document.getElementById('n3i-grade-help')) return;
   const wrap = document.createElement('div');
@@ -235,17 +236,9 @@ function ensureGradeHelp(controls) {
   controls.appendChild(wrap);
   const btn = document.getElementById('n3i-grade-q');
   btn.onclick = () => {
-    const open = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!open));
-    const panel = document.getElementById('n3i-grade-panel');
-    if (open) { if (panel) panel.remove(); return; }
-    if (panel) return;
-    const box = document.createElement('div');
-    box.className = 'n3i-grade-panel';
-    box.id = 'n3i-grade-panel';
-    box.style.gridColumn = '1 / -1';
-    box.innerHTML = gradeTableHTML();
-    btn.parentElement.insertAdjacentElement('beforebegin', box);
+    if (document.getElementById('n3i-overlay')) return;
+    btn.setAttribute('aria-expanded', 'true');
+    openGradeSheet({ label: 'Got it', onClose: () => btn.setAttribute('aria-expanded', 'false') });
   };
 }
 
@@ -263,10 +256,11 @@ function watchGradeRow() {
   sync();
 }
 
-/* ---------- the one screen before the very first session ---------- */
-function showGradeIntro(next) {
+/* ---------- the grade sheet: once before the first session, then on demand ---------- */
+function openGradeSheet({ label = 'Got it', onClose = null } = {}) {
   injectStyle();
-  if (document.getElementById('n3i-overlay')) { next(); return; }
+  const existing = document.getElementById('n3i-overlay');
+  if (existing) { if (onClose) onClose(); return; }
   const overlay = document.createElement('div');
   overlay.className = 'n3i-overlay';
   overlay.id = 'n3i-overlay';
@@ -277,13 +271,17 @@ function showGradeIntro(next) {
       <p class="n3i-sub">Each card comes back when you are about to forget it. The button you tap decides how far away that is.</p>
       ${gradeTableHTML()}
       <div class="n3i-actions" style="margin-top:.9rem">
-        <button class="n3i-btn primary" id="n3i-grade-start">Start studying</button>
+        <button class="n3i-btn primary" id="n3i-grade-start">${label}</button>
       </div>
     </div>`;
   document.body.appendChild(overlay);
-  const go = () => { overlay.remove(); next(); };
-  document.getElementById('n3i-grade-start').onclick = go;
-  overlay.addEventListener('click', e => { if (e.target === overlay) go(); });
+  const close = () => { overlay.remove(); if (onClose) onClose(); };
+  document.getElementById('n3i-grade-start').onclick = close;
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+}
+
+function showGradeIntro(next) {
+  openGradeSheet({ label: 'Start studying', onClose: next });
 }
 
 /* Wraps the ways a session can start, so the screen shows once and only for a
