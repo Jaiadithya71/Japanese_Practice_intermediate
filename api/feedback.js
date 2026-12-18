@@ -150,8 +150,16 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
-      await kv(`/del/${encodeURIComponent(listKey(session.sub))}`, { method: 'POST' });
-      await kv(`/lrem/${encodeURIComponent(INDEX_KEY)}/0/${hash(session.sub)}`, { method: 'POST' });
+      // A signed-out visitor can clear the notes they left from this device.
+      let owner = session ? session.sub : '';
+      if (!owner) {
+        const body = req.body && typeof req.body === 'object' ? req.body : {};
+        const device = String(body.deviceId || req.query.deviceId || '').trim();
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(device)) return res.status(400).json({ error: 'device id missing' });
+        owner = 'device:' + device;
+      }
+      await kv(`/del/${encodeURIComponent(listKey(owner))}`, { method: 'POST' });
+      await kv(`/lrem/${encodeURIComponent(INDEX_KEY)}/0/${hash(owner)}`, { method: 'POST' });
       return res.status(200).json({ deleted: true });
     }
   } catch (e) {
