@@ -133,8 +133,13 @@ function wirePrivacy(root) {
         return;
       }
       if (results.some(r => !r.ok)) throw new Error('delete failed');
-      msg.textContent = 'Deleted from the server. This device still has its copy.';
-      msg.className = 'n3f-msg good';
+      // Rebuild the block so the owner's list drops the notes that just went.
+      if (typeof window.n3RefreshSupport === 'function') {
+        try { await window.n3RefreshSupport(); } catch (_) { /* they are already gone */ }
+      }
+      const live = root.querySelector('#n3p-msg') || msg;
+      live.textContent = 'Deleted from the server. This device still has its copy.';
+      live.className = 'n3f-msg good';
     } catch (_) {
       msg.textContent = 'Could not delete. Try again in a moment.';
       msg.className = 'n3f-msg bad';
