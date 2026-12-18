@@ -546,5 +546,9 @@
 /* Permanent key for the lesson-tile prefixes. One line at 390px; it never
    wraps and never shrinks below legible size. */
 .home-lesson-key{margin:.1rem 0 .55rem;font-size:11px;line-height:1.4;color:var(--text-dim);white-space:nowrap;letter-spacing:normal}
-/* Phone only: keep the start row in view. On a wide screen it stays in normal flow. */
-@media(max-width:600px){.home-picker-buttons{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:6;padding:.45rem;margin:.3rem -.45rem 0;border-radius:14px;background:rgba(15,18,24,.94);border:1px solid var(--border);backdrop-filter:blur(10px)}}
+/* Phone only: keep the start row in view, sitting just above the bottom dock.
+   On a wide screen it stays in normal flow. */
+@media(max-width:600px){
+  .home-picker-buttons{position:fixed;left:.5rem;right:.5rem;bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;padding:.45rem;border-radius:14px;background:rgba(15,18,24,.96);border:1px solid var(--border);backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  .home-lessons-card{padding-bottom:78px}
+}
