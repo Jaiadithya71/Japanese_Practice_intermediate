@@ -1060,6 +1060,7 @@
             </div>
           </div>
           <div class="settings-card-group" style="display: flex; flex-direction: column; gap: 1rem; max-width: 680px;">
+            <div data-n3-cloud-slot style="display:none"></div>
             <div class="stat-card" style="padding: 1.25rem;">
               <h3 style="font-size: 1.1rem; color: #fff; margin-bottom: 0.5rem;"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent); margin-right: 0.5rem;"></i>Cloud Backup &amp; Sync</h3>
               <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Sync progress across devices using private GitHub Gist.</p>
@@ -1312,7 +1313,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=20261212-syncdiag"></script>
+  <script type="module" src="js/main.js?v=20261217-cloudsync"></script>
 
   <!-- ===== SLIDE-OVER SETTINGS DRAWER ===== -->
   <div id="settings-drawer-overlay" class="settings-drawer-overlay" onclick="if(event.target===this)closeSettingsDrawer()">
@@ -1323,6 +1324,7 @@
       </div>
       <div class="sd-body">
         <!-- 1. Cloud Backup & Sync -->
+        <div data-n3-cloud-slot style="display:none"></div>
         <div class="stat-card" style="padding: 1.25rem;">
           <h3 style="font-size: 1.05rem; color: #fff; margin-bottom: 0.5rem;"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent); margin-right: 0.5rem;"></i>Cloud Backup &amp; Sync</h3>
           <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 1rem;">Sync progress across devices using private GitHub Gist.</p>
