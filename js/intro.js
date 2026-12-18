@@ -220,7 +220,7 @@ function gradeTableHTML() {
   const rows = GRADE_ROWS.map(([cls, name, line]) =>
     `<tr><th class="g-${cls}">${name}</th><td>${line}</td></tr>`).join('');
   return `<table class="n3i-gtable"><tbody>${rows}</tbody></table>
-    <p class="n3i-gfoot">A brand-new card first repeats inside the session until you get it right twice, then joins the ladder. Past 30 days the gap multiplies by about 2.5 each time, and nothing is scheduled beyond your exam date.</p>`;
+    <p class="n3i-gfoot">A brand-new card first repeats inside the session until you get it right twice, then joins the ladder. Past 30 days the gap multiplies by about 2.5 each time, and nothing is scheduled past the exam date you set in Settings, if you set one.</p>`;
 }
 
 /* The same table, one tap away for the rest of the session. It lives in the
