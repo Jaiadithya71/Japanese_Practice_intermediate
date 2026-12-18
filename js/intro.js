@@ -97,7 +97,6 @@ function injectStyle() {
   .n3i-gtable .g-good{color:#4ade80}
   .n3i-gtable .g-easy{color:#60a5fa}
   .n3i-gfoot{margin:.6rem 0 0;font-size:.72rem;line-height:1.45;color:var(--text-dim)}
-  .n3i-grade-help{display:flex;justify-content:flex-end;margin:.15rem 0 0}
   .n3i-grade-q{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;line-height:1}
   .n3i-grade-q[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
   .n3i-ab{margin:.4rem 0 0;font-size:.76rem;line-height:1.45;color:#a6adc2;border-left:2px solid rgba(212,175,106,.5);padding-left:.55rem}
@@ -224,33 +223,39 @@ function gradeTableHTML() {
     <p class="n3i-gfoot">A brand-new card first repeats inside the session until you get it right twice, then joins the ladder. Past 30 days the gap multiplies by about 2.5 each time, and nothing is scheduled beyond your exam date.</p>`;
 }
 
-/* The same table, one tap away for the rest of the session. It opens over the
-   session, so the card and the grade row underneath are never re-laid out. */
-function ensureGradeHelp(controls) {
-  if (document.getElementById('n3i-grade-help')) return;
-  const wrap = document.createElement('div');
-  wrap.className = 'n3i-grade-help';
-  wrap.id = 'n3i-grade-help';
-  wrap.style.gridColumn = '1 / -1';
-  wrap.innerHTML = '<button type="button" class="n3i-grade-q" id="n3i-grade-q" aria-expanded="false" aria-label="What do the grade buttons mean?">?</button>';
-  controls.appendChild(wrap);
-  const btn = document.getElementById('n3i-grade-q');
-  btn.onclick = () => {
+/* The same table, one tap away for the rest of the session. It lives in the
+   card header beside the audio and hard-item buttons, so the four grade
+   buttons keep the exact size and place they had before this existed. */
+function ensureHeaderHelp() {
+  const top = document.querySelector('#view-study .flashcard-top');
+  if (!top) return;
+  const row = top.querySelector('div[style*="flex"]') || top;
+  if (row.querySelector('#n3i-grade-q')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'n3i-grade-q';
+  btn.className = 'btn-sm btn-ghost n3i-q-btn';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-label', 'What do the grade buttons mean?');
+  btn.setAttribute('title', 'What the four buttons do');
+  btn.textContent = '?';
+  btn.onclick = e => {
+    if (e && e.stopPropagation) e.stopPropagation();
     if (document.getElementById('n3i-overlay')) return;
     btn.setAttribute('aria-expanded', 'true');
     openGradeSheet({ label: 'Got it', onClose: () => btn.setAttribute('aria-expanded', 'false') });
   };
+  row.appendChild(btn);
 }
 
-/* The study view is rebuilt for every card, which replaces the grade row, so
-   watch the view and look the row up fresh instead of holding one node. */
+/* The study view is rebuilt for every card, so watch it and put the button
+   back each time rather than holding one node. */
 function watchGradeRow() {
   const view = document.getElementById('view-study');
   if (!view) return;
   const sync = () => {
     const controls = document.getElementById('grade-controls');
-    if (!controls) return;
-    if (controls.getBoundingClientRect().height > 0) ensureGradeHelp(controls);
+    if (controls && controls.getBoundingClientRect().height > 0) ensureHeaderHelp();
   };
   new MutationObserver(sync).observe(view, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
   sync();

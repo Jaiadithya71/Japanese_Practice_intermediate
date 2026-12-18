@@ -280,6 +280,13 @@ function renderAccount() {
       if (btn) btn.onclick = openSheet;
     }
   });
+  announceAccountChange();
+}
+
+/* Settings blocks below the sign-in row (feedback, stored data) redraw when
+   the account changes. */
+function announceAccountChange() {
+  try { document.dispatchEvent(new CustomEvent('n3-cloud-changed')); } catch (_) { /* old browser */ }
 }
 
 function escapeHtml(value) {
