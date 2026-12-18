@@ -545,4 +545,4 @@
 
 /* Permanent key for the lesson-tile prefixes. One line at 390px; it never
    wraps and never shrinks below legible size. */
-.home-lesson-key{margin:.1rem 0 .55rem;font-size:11px;line-height:1.4;color:var(--text-dim);white-space:nowrap;letter-spacing:.005em}
+.home-lesson-key{margin:.1rem 0 .55rem;font-size:11px;line-height:1.4;color:var(--text-dim);white-space:nowrap;letter-spacing:normal}
