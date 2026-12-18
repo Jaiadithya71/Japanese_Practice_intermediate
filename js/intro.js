@@ -196,7 +196,9 @@ function renderHint(viewId) {
 }
 
 /* ---------- the grade row: four words nobody explains ---------- */
-const GRADE_TEXT = '<b>Again</b>: you did not know it, so it comes back soonest. <b>Hard</b>: you got it, but it took effort. <b>Good</b>: you knew it. <b>Easy</b>: instant. This is what decides what comes back tomorrow.';
+// On the card itself: one short line. The four-button detail lives behind the ?.
+const GRADE_SHORT = '<b>Again</b> if you did not know it, <b>Easy</b> if it was instant. This decides what comes back tomorrow.';
+const GRADE_FULL = '<b>Again</b>: you did not know it, so it comes back soonest. <b>Hard</b>: you got it, but it took effort. <b>Good</b>: you knew it. <b>Easy</b>: instant. This is what decides what comes back tomorrow.';
 
 function removeGradeLine() {
   const line = document.getElementById('n3i-grade-line');
@@ -221,7 +223,7 @@ function ensureGradeHelp(controls) {
     line.className = 'n3i-grade-line';
     line.id = 'n3i-grade-line';
     line.style.gridColumn = '1 / -1';
-    line.innerHTML = GRADE_TEXT;
+    line.innerHTML = GRADE_FULL;
     btn.parentElement.insertAdjacentElement('beforebegin', line);
   };
 }
@@ -247,7 +249,7 @@ function watchGradeRow() {
         line.className = 'n3i-grade-line';
         line.id = 'n3i-grade-line';
         line.style.gridColumn = '1 / -1';
-        line.innerHTML = GRADE_TEXT;
+        line.innerHTML = GRADE_SHORT;
         controls.appendChild(line);
         saveState({ ...state, gradeCards: shown + 1 });
       }
