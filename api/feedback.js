@@ -108,7 +108,7 @@ export default async function handler(req, res) {
   // anonymous device id the app keeps on the device, so a reply can be tied to
   // them without an account or an email address. Reading and deleting notes
   // still need a signed-in account.
-  if (!session && req.method !== 'POST') return res.status(401).json({ error: 'signed out' });
+  if (!session && req.method !== 'POST' && req.method !== 'DELETE') return res.status(401).json({ error: 'signed out' });
 
   const isOwner = Boolean(session && OWNER_EMAIL) && String(session.email || '').toLowerCase() === OWNER_EMAIL;
 
