@@ -87,8 +87,16 @@ function injectStyle() {
   .n3i-hint p{margin:0;font-size:.78rem;line-height:1.45;color:#c7cddd;flex:1}
   .n3i-x{border:0;background:none;color:var(--text-muted);font-size:1rem;line-height:1;cursor:pointer;padding:.1rem .2rem}
   @media(max-width:900px){.n3i-hint{padding-right:.6rem}.n3i-x{display:none}}
-  .n3i-grade-line{margin:.5rem 0 0;font-size:.76rem;line-height:1.45;color:#a6adc2;border-left:2px solid rgba(212,175,106,.5);padding-left:.55rem}
-  .n3i-grade-line b{color:var(--text);font-weight:600}
+  .n3i-gtable{width:100%;border-collapse:collapse;margin:.2rem 0 .1rem}
+  .n3i-gtable tr{border-bottom:1px solid var(--border)}
+  .n3i-gtable tr:last-child{border-bottom:0}
+  .n3i-gtable th{width:64px;text-align:left;vertical-align:top;padding:.42rem 0;font-size:.78rem;font-weight:700}
+  .n3i-gtable td{vertical-align:top;padding:.42rem 0;font-size:.75rem;line-height:1.45;color:#c7cddd}
+  .n3i-gtable .g-again{color:#f87171}
+  .n3i-gtable .g-hard{color:#fbbf24}
+  .n3i-gtable .g-good{color:#4ade80}
+  .n3i-gtable .g-easy{color:#60a5fa}
+  .n3i-gfoot{margin:.6rem 0 0;font-size:.72rem;line-height:1.45;color:var(--text-dim)}
   .n3i-grade-help{display:flex;justify-content:flex-end;margin:.15rem 0 0}
   .n3i-grade-q{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;line-height:1}
   .n3i-grade-q[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
@@ -195,16 +203,28 @@ function renderHint(viewId) {
   saveState({ ...state, hints: { ...seen, [viewId]: 1 } });
 }
 
-/* ---------- the grade row: four words nobody explains ---------- */
-// On the card itself: one short line. The four-button detail lives behind the ?.
-const GRADE_SHORT = '<b>Again</b> if you did not know it, <b>Easy</b> if it was instant. This decides what comes back tomorrow.';
-const GRADE_FULL = '<b>Again</b>: you did not know it, so it comes back soonest. <b>Hard</b>: you got it, but it took effort. <b>Good</b>: you knew it. <b>Easy</b>: instant. This is what decides what comes back tomorrow.';
+/* ---------- the grade row: what the four buttons actually do ----------
+   Measured from js/srs.js (updateItemStats) with js/config.js at their shipped
+   values: a correct answer walks STEPS_DAYS 0,1,3,7,14,30 and then multiplies
+   the current gap by the ease factor (2.5 by default); Easy skips one step and
+   adds 0.15 to ease, Hard takes 0.15 off and repeats the same step, Again puts
+   the card back in 10 minutes and drops its gap to a relearn base. Everything
+   is then capped by examCapDays(). */
+const GRADE_ROWS = [
+  ['again', 'Again', 'You did not know it. Back in 10 minutes, and the card drops to a short gap so it comes round again soon.'],
+  ['hard', 'Hard', 'You got it, but it took effort. About 20% longer than the gap it just had, staying on the same step.'],
+  ['good', 'Good', 'You knew it. One step up the ladder: 1, then 3, 7, 14, 30 days.'],
+  ['easy', 'Easy', 'Instant. Two steps up, so 3 jumps to 7, 7 to 14, and 14 to 30 days.']
+];
 
-function removeGradeLine() {
-  const line = document.getElementById('n3i-grade-line');
-  if (line) line.remove();
+function gradeTableHTML() {
+  const rows = GRADE_ROWS.map(([cls, name, line]) =>
+    `<tr><th class="g-${cls}">${name}</th><td>${line}</td></tr>`).join('');
+  return `<table class="n3i-gtable"><tbody>${rows}</tbody></table>
+    <p class="n3i-gfoot">A brand-new card first repeats inside the session until you get it right twice, then joins the ladder. Past 30 days the gap multiplies by about 2.5 each time, and nothing is scheduled beyond your exam date.</p>`;
 }
 
+/* The same table, one tap away for the rest of the session. */
 function ensureGradeHelp(controls) {
   if (document.getElementById('n3i-grade-help')) return;
   const wrap = document.createElement('div');
@@ -217,51 +237,71 @@ function ensureGradeHelp(controls) {
   btn.onclick = () => {
     const open = btn.getAttribute('aria-expanded') === 'true';
     btn.setAttribute('aria-expanded', String(!open));
-    if (open) { removeGradeLine(); return; }
-    if (document.getElementById('n3i-grade-line')) return;
-    const line = document.createElement('p');
-    line.className = 'n3i-grade-line';
-    line.id = 'n3i-grade-line';
-    line.style.gridColumn = '1 / -1';
-    line.innerHTML = GRADE_FULL;
-    btn.parentElement.insertAdjacentElement('beforebegin', line);
+    const panel = document.getElementById('n3i-grade-panel');
+    if (open) { if (panel) panel.remove(); return; }
+    if (panel) return;
+    const box = document.createElement('div');
+    box.className = 'n3i-grade-panel';
+    box.id = 'n3i-grade-panel';
+    box.style.gridColumn = '1 / -1';
+    box.innerHTML = gradeTableHTML();
+    btn.parentElement.insertAdjacentElement('beforebegin', box);
   };
 }
 
-/* The first three revealed cards carry the explanation; after that it is gone
-   for good and the question mark keeps it one tap away. */
+/* The study view is rebuilt for every card, which replaces the grade row, so
+   watch the view and look the row up fresh instead of holding one node. */
 function watchGradeRow() {
-  // The study view is rebuilt for every card, which replaces #grade-controls,
-  // so watch the view and look the row up fresh instead of holding one node.
   const view = document.getElementById('view-study');
   if (!view) return;
   const sync = () => {
     const controls = document.getElementById('grade-controls');
-    if (!controls) { removeGradeLine(); return; }
-    // Visible means actually on screen, not merely display:'' between renders.
-    const visible = controls.getBoundingClientRect().height > 0;
-    if (!visible) { removeGradeLine(); return; }
-    const state = loadState();
-    const shown = Number(state.gradeCards || 0);
-    if (shown < 3) {
-      if (!document.getElementById('n3i-grade-line')) {
-        const line = document.createElement('p');
-        line.className = 'n3i-grade-line';
-        line.id = 'n3i-grade-line';
-        line.style.gridColumn = '1 / -1';
-        line.innerHTML = GRADE_SHORT;
-        controls.appendChild(line);
-        saveState({ ...state, gradeCards: shown + 1 });
-      }
-      return;
-    }
-    // Leave an opened explanation alone: the observer fires on its own insert.
-    const q = document.getElementById('n3i-grade-q');
-    if (!q || q.getAttribute('aria-expanded') !== 'true') removeGradeLine();
-    ensureGradeHelp(controls);
+    if (!controls) return;
+    if (controls.getBoundingClientRect().height > 0) ensureGradeHelp(controls);
   };
   new MutationObserver(sync).observe(view, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
   sync();
+}
+
+/* ---------- the one screen before the very first session ---------- */
+function showGradeIntro(next) {
+  injectStyle();
+  if (document.getElementById('n3i-overlay')) { next(); return; }
+  const overlay = document.createElement('div');
+  overlay.className = 'n3i-overlay';
+  overlay.id = 'n3i-overlay';
+  overlay.innerHTML = `
+    <div class="n3i-sheet" role="dialog" aria-modal="true" aria-label="What the four buttons do">
+      <div class="n3i-grab"></div>
+      <h3>What the four buttons do</h3>
+      <p class="n3i-sub">Each card comes back when you are about to forget it. The button you tap decides how far away that is.</p>
+      ${gradeTableHTML()}
+      <div class="n3i-actions" style="margin-top:.9rem">
+        <button class="n3i-btn primary" id="n3i-grade-start">Start studying</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const go = () => { overlay.remove(); next(); };
+  document.getElementById('n3i-grade-start').onclick = go;
+  overlay.addEventListener('click', e => { if (e.target === overlay) go(); });
+}
+
+/* Wraps the ways a session can start, so the screen shows once and only for a
+   device that has never studied. */
+function wrapSessionStarts() {
+  ['startSelectedLessonRun', 'startSelectedLessonTestRun', 'startStudy'].forEach(name => {
+    const original = window[name];
+    if (typeof original !== 'function' || original.__n3IntroWrapped) return;
+    const wrapped = function (...args) {
+      const state = loadState();
+      if (state.gradeIntro) return original.apply(this, args);
+      saveState({ ...state, gradeIntro: 1 });
+      showGradeIntro(() => original.apply(this, args));
+      return undefined;
+    };
+    wrapped.__n3IntroWrapped = true;
+    window[name] = wrapped;
+  });
 }
 
 /* ---------- the A and B switch on Home ---------- */
@@ -352,4 +392,5 @@ export function initIntro() {
   if (document.getElementById('view-home')) renderStartCard();
   watchGradeRow();
   watchPartToggle();
+  wrapSessionStarts();
 }
