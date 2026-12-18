@@ -1238,6 +1238,7 @@
       <button class="more-item" onclick="closeMoreMenu();startOmniReview()"><i class="fa-solid fa-bolt"></i><span>Review all due</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item" onclick="closeMoreMenu();showView('hard-words')"><i class="fa-solid fa-fire"></i><span>Weak points</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item" onclick="closeMoreMenu();showView('class-track')"><i class="fa-solid fa-graduation-cap"></i><span>Class progress</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
+      <button class="more-item" onclick="closeMoreMenu();window.openIntroGuide ? window.openIntroGuide() : null"><i class="fa-solid fa-circle-question"></i><span>How this works</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item" onclick="closeMoreMenu();openSettingsDrawer()"><i class="fa-solid fa-gear"></i><span>Settings &amp; data</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item more-close" onclick="closeMoreMenu()">Close</button>
     </div>
@@ -1313,7 +1314,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=20261217-cloudsync"></script>
+  <script type="module" src="js/main.js?v=20261218-intro"></script>
 
   <!-- ===== SLIDE-OVER SETTINGS DRAWER ===== -->
   <div id="settings-drawer-overlay" class="settings-drawer-overlay" onclick="if(event.target===this)closeSettingsDrawer()">

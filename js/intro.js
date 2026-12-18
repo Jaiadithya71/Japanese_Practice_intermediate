@@ -1,0 +1,246 @@
+/* =======================================================
+   NIHONGO INTERMEDIATE - intro.js
+   A first-visit introduction for a brand new learner, and
+   nothing else. Everything here is keyed on the device
+   having no history: no saved progress, no activity log,
+   no gist configured, no earlier introduction. A device with
+   any of those sees none of it, and the flag is set the first
+   time it shows, so it never returns.
+   ======================================================= */
+
+const STATE_KEY = 'n3_intro_v1';
+
+// Set once at boot: true only for a device with no history at all.
+let enabled = false;
+
+const STATS_KEY = 'nihongo_intermediate_stats_v1';
+const DAYLOG_KEY = 'nihongo_intermediate_daylog_v1';
+const ROUNDS_KEY = 'n3_round_log_v1';
+const READING_KEY = 'n3_reading_attempts_v1';
+const PAT_KEY = 'n3_github_pat';
+const GIST_ID_KEY = 'n3_gist_id';
+
+const HINTS = {
+  today: 'Today is the dashboard: what is due, your streak, and the last 30 days.',
+  vocab: 'Vocabulary: pick lessons below, then Flashcards. Learn shows the answer, Test hides it.',
+  kanji: 'Kanji: the same lesson picker, plus a multiple-choice Kanji Test.',
+  listen: 'Listening: play a lesson\'s words and follow the audio.',
+  grammar: 'Grammar: Learn, then Drill, then Test. The Guided route does that order for you.',
+  reading: 'Reading: short passages, questions and a translation toggle.',
+  test: 'Tests and mocks: class tests, question banks and timed mock exams.',
+  'hard-words': 'Weak points: every word you keep getting wrong, in one list.',
+  'class-track': 'Class progress: what your course has covered, lesson by lesson.',
+  me: 'Settings: save your progress to an account, back it up, and change preferences.'
+};
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch (_) { return {}; }
+}
+
+function saveState(next) {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(next)); } catch (_) { /* storage blocked */ }
+}
+
+function countOf(key, expectArray) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return 0;
+    const value = JSON.parse(raw);
+    if (expectArray) return Array.isArray(value) ? value.length : 0;
+    return value && typeof value === 'object' ? Object.keys(value).length : 0;
+  } catch (_) { return 0; }
+}
+
+/* A device counts as having history when anything a returning learner would
+   have is present. Anything at all means the introduction stays away. */
+export function hasHistory() {
+  const state = loadState();
+  if (state.done) return true;
+  try {
+    if (localStorage.getItem(PAT_KEY) && localStorage.getItem(GIST_ID_KEY)) return true;
+  } catch (_) { /* ignore */ }
+  if (countOf(STATS_KEY, false) > 0) return true;
+  if (countOf(DAYLOG_KEY, false) > 0) return true;
+  if (countOf(ROUNDS_KEY, true) > 0) return true;
+  if (countOf(READING_KEY, true) > 0) return true;
+  return false;
+}
+
+function injectStyle() {
+  if (document.getElementById('n3i-style')) return;
+  const style = document.createElement('style');
+  style.id = 'n3i-style';
+  style.textContent = `
+  .n3i-card{margin:.9rem 0 1rem;padding:1rem 1rem .9rem;border:1px solid rgba(212,175,106,.45);border-radius:16px;background:linear-gradient(180deg,#161c2c,#111623);box-shadow:0 10px 26px rgba(0,0,0,.32)}
+  .n3i-card h3{margin:0 0 .3rem;font-size:1rem;color:var(--text)}
+  .n3i-card p{margin:0 0 .55rem;font-size:.82rem;line-height:1.5;color:#a6adc2}
+  .n3i-steps{margin:.1rem 0 .8rem;padding:0;list-style:none}
+  .n3i-steps li{display:flex;gap:.5rem;font-size:.8rem;line-height:1.45;color:#c7cddd;margin:.25rem 0}
+  .n3i-num{flex:0 0 18px;height:18px;border-radius:50%;background:rgba(212,175,106,.16);color:var(--accent);font-size:.66rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:.1rem}
+  .n3i-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  .n3i-btn{border:1px solid var(--border-strong);background:transparent;color:var(--text);border-radius:10px;padding:.5rem .9rem;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+  .n3i-btn.primary{background:var(--accent);border-color:var(--accent);color:#171204}
+  .n3i-hint{display:flex;align-items:flex-start;gap:.55rem;margin:.5rem 0 .85rem;padding:.6rem .7rem;border:1px solid rgba(212,175,106,.3);border-radius:12px;background:rgba(212,175,106,.07)}
+  .n3i-hint p{margin:0;font-size:.78rem;line-height:1.45;color:#c7cddd;flex:1}
+  .n3i-x{border:0;background:none;color:var(--text-muted);font-size:1rem;line-height:1;cursor:pointer;padding:.1rem .2rem}
+  .n3i-overlay{position:fixed;inset:0;z-index:9997;background:rgba(4,6,12,.74);display:flex;align-items:flex-end;justify-content:center}
+  @media(min-width:700px){.n3i-overlay{align-items:center;padding:1rem}}
+  .n3i-sheet{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--bg2);border:1px solid var(--border-strong);border-radius:20px 20px 0 0;padding:1.05rem 1.05rem 1.3rem;color:var(--text)}
+  @media(min-width:700px){.n3i-sheet{border-radius:18px}}
+  .n3i-grab{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:0 auto .8rem}
+  .n3i-sheet h3{margin:0 0 .2rem;font-size:1.05rem}
+  .n3i-sheet .n3i-sub{margin:0 0 .8rem;font-size:.8rem;color:var(--text-muted);line-height:1.5}
+  .n3i-group{margin:.9rem 0 .2rem;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);font-weight:800}
+  .n3i-item{display:flex;gap:.55rem;padding:.4rem 0;border-bottom:1px solid var(--border)}
+  .n3i-item:last-child{border-bottom:0}
+  .n3i-item b{display:block;font-size:.82rem;font-weight:600;color:var(--text)}
+  .n3i-item span{display:block;font-size:.76rem;color:var(--text-muted);line-height:1.45}
+  `;
+  document.head.appendChild(style);
+}
+
+/* ---------- the start card on Home ---------- */
+function renderStartCard() {
+  const state = loadState();
+  if (state.cardShown || document.getElementById('n3i-card')) return;
+  const home = document.getElementById('view-home');
+  const strip = document.getElementById('home-status-strip');
+  if (!home) return;
+  const card = document.createElement('div');
+  card.className = 'n3i-card';
+  card.id = 'n3i-card';
+  card.innerHTML = `
+    <h3>First time here?</h3>
+    <p>One workbench for the N3 books. It decides what you review each day from how you graded the cards.</p>
+    <ul class="n3i-steps">
+      <li><span class="n3i-num">1</span><span>Pick your lessons on this screen.</span></li>
+      <li><span class="n3i-num">2</span><span>Study the flashcards and grade each one honestly.</span></li>
+      <li><span class="n3i-num">3</span><span>Come back to Today: it lists only what is due.</span></li>
+    </ul>
+    <div class="n3i-actions">
+      <button class="n3i-btn primary" id="n3i-start">Start with Lesson 1</button>
+      <button class="n3i-btn" id="n3i-dismiss">Got it</button>
+    </div>`;
+  if (strip && strip.parentNode === home) strip.insertAdjacentElement('afterend', card);
+  else home.insertBefore(card, home.firstChild);
+  document.getElementById('n3i-dismiss').onclick = () => {
+    saveState({ ...loadState(), done: true, cardShown: true });
+    card.remove();
+  };
+  document.getElementById('n3i-start').onclick = () => {
+    saveState({ ...loadState(), done: true, cardShown: true });
+    card.remove();
+    const tile = [...document.querySelectorAll('#view-home button')]
+      .find(b => /Lesson 1 part A/i.test(b.textContent || ''));
+    if (tile) {
+      tile.click();
+      tile.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  };
+}
+
+/* ---------- one-line hints, once per tab ---------- */
+const HINT_TARGETS = {
+  today: () => document.getElementById('view-today'),
+  vocab: () => document.getElementById('view-vocab'),
+  kanji: () => document.getElementById('view-kanji'),
+  listen: () => document.getElementById('view-listen'),
+  grammar: () => document.getElementById('view-grammar'),
+  reading: () => document.getElementById('view-reading'),
+  test: () => document.getElementById('view-test'),
+  'hard-words': () => document.getElementById('view-hard-words'),
+  'class-track': () => document.getElementById('view-class-track'),
+  me: () => document.getElementById('view-me')
+};
+
+function renderHint(viewId) {
+  const state = loadState();
+  if (!state.done) return;                       // the start card is still the introduction
+  const seen = state.hints || {};
+  if (seen[viewId]) return;
+  const text = HINTS[viewId];
+  const host = HINT_TARGETS[viewId] && HINT_TARGETS[viewId]();
+  if (!text || !host) return;
+  if (host.querySelector('.n3i-hint')) return;
+  const bar = document.createElement('div');
+  bar.className = 'n3i-hint';
+  bar.innerHTML = `<p>${text}</p><button class="n3i-x" aria-label="Dismiss hint">×</button>`;
+  bar.querySelector('.n3i-x').onclick = () => {
+    const next = loadState();
+    next.hints = { ...(next.hints || {}), [viewId]: 1 };
+    saveState(next);
+    bar.remove();
+  };
+  host.insertBefore(bar, host.firstChild);
+  // Recorded straight away: the hint is shown once, whether or not it is dismissed.
+  saveState({ ...state, hints: { ...seen, [viewId]: 1 } });
+}
+
+/* ---------- How this works, always available under More ---------- */
+const GUIDE = [
+  ['Study', [
+    ['Vocabulary', 'Lesson picker, then flashcards in Learn or Test mode. Session sizes 10, 20, 50 or all.'],
+    ['Kanji', 'The same drilling over the 443 target kanji, plus a multiple-choice Kanji Test.'],
+    ['Listening', 'Play a lesson\'s words with the audio clips that ship with the app.'],
+    ['Grammar', '83 patterns: Learn, Drill, Test, or the Guided route that runs them in order.'],
+    ['Reading', '54 lessons of passages with questions, furigana and translations.'],
+    ['Tests & mocks', 'Class tests, question banks and timed mock exams, scored with a pass estimate.']
+  ]],
+  ['Keep track', [
+    ['Today', 'Due count, streak, and a 30-day heatmap. The only screen you need on a busy day.'],
+    ['Weak points', 'Everything you have marked Hard or keep missing, in one drill.'],
+    ['Class progress', 'What your course has covered, lesson by lesson.'],
+    ['Review all due', 'One mixed session across vocabulary, kanji and grammar.']
+  ]],
+  ['Keep it safe', [
+    ['Save your progress', 'Optional Google sign-in keeps progress on every device, no token needed.'],
+    ['GitHub gist', 'The advanced option: your own private gist, with your own token.'],
+    ['Backup', 'Export the whole app state to a file, and restore it later.']
+  ]]
+];
+
+export function openIntroGuide() {
+  if (document.getElementById('n3i-overlay')) return;
+  injectStyle();
+  const overlay = document.createElement('div');
+  overlay.className = 'n3i-overlay';
+  overlay.id = 'n3i-overlay';
+  const groups = GUIDE.map(([title, items]) => `
+    <div class="n3i-group">${title}</div>
+    ${items.map(([name, line]) => `<div class="n3i-item"><div><b>${name}</b><span>${line}</span></div></div>`).join('')}
+  `).join('');
+  overlay.innerHTML = `
+    <div class="n3i-sheet" role="dialog" aria-modal="true" aria-label="How this works">
+      <div class="n3i-grab"></div>
+      <h3>How this works</h3>
+      <p class="n3i-sub">Every part of the app in one place. Nothing here needs setting up before you can study.</p>
+      ${groups}
+      <div class="n3i-actions" style="margin-top:.9rem">
+        <button class="n3i-btn primary" id="n3i-guide-close">Close</button>
+      </div>
+    </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  document.getElementById('n3i-guide-close').onclick = () => overlay.remove();
+}
+
+/* ---------- wiring ---------- */
+export function introOnView(viewId) {
+  try {
+    if (!enabled) return;                               // a device with history sees nothing
+    if (viewId === 'today' || viewId === 'home') renderStartCard();
+    renderHint(viewId);
+  } catch (_) { /* the introduction must never break the app */ }
+}
+
+export function initIntro() {
+  if (hasHistory()) return;          // a returning device sees nothing at all
+  enabled = true;
+  injectStyle();
+  window.__n3IntroView = introOnView;
+  window.openIntroGuide = openIntroGuide;
+  if (document.getElementById('view-home')) renderStartCard();
+}
