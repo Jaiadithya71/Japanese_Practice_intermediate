@@ -253,7 +253,9 @@ function watchGradeRow() {
       }
       return;
     }
-    removeGradeLine();
+    // Leave an opened explanation alone: the observer fires on its own insert.
+    const q = document.getElementById('n3i-grade-q');
+    if (!q || q.getAttribute('aria-expanded') !== 'true') removeGradeLine();
     ensureGradeHelp(controls);
   };
   new MutationObserver(sync).observe(view, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
