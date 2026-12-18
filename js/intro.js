@@ -79,6 +79,7 @@ function injectStyle() {
   .n3i-card p{margin:0 0 .55rem;font-size:.82rem;line-height:1.5;color:#a6adc2}
   .n3i-steps{margin:.1rem 0 .8rem;padding:0;list-style:none}
   .n3i-steps li{display:flex;gap:.5rem;font-size:.8rem;line-height:1.45;color:#c7cddd;margin:.25rem 0}
+  .n3i-note{margin:.1rem 0 .8rem;font-size:.74rem;line-height:1.4;color:#8f97ab}
   .n3i-num{flex:0 0 18px;height:18px;border-radius:50%;background:rgba(212,175,106,.16);color:var(--accent);font-size:.66rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:.1rem}
   .n3i-actions{display:flex;gap:.5rem;flex-wrap:wrap}
   .n3i-btn{border:1px solid var(--border-strong);background:transparent;color:var(--text);border-radius:10px;padding:.5rem .9rem;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
@@ -134,6 +135,7 @@ function renderStartCard() {
       <li><span class="n3i-num">2</span><span>Study the flashcards and grade each one honestly.</span></li>
       <li><span class="n3i-num">3</span><span>Come back to Today: it lists only what is due.</span></li>
     </ul>
+    <p class="n3i-note">Something broken or missing? There is a feedback box in Settings &amp; data.</p>
     <div class="n3i-actions">
       <button class="n3i-btn primary" id="n3i-start">Start with Lesson 1</button>
       <button class="n3i-btn" id="n3i-dismiss">Got it</button>
