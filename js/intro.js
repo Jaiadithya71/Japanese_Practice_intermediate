@@ -87,6 +87,12 @@ function injectStyle() {
   .n3i-hint p{margin:0;font-size:.78rem;line-height:1.45;color:#c7cddd;flex:1}
   .n3i-x{border:0;background:none;color:var(--text-muted);font-size:1rem;line-height:1;cursor:pointer;padding:.1rem .2rem}
   @media(max-width:900px){.n3i-hint{padding-right:.6rem}.n3i-x{display:none}}
+  .n3i-grade-line{margin:.5rem 0 0;font-size:.76rem;line-height:1.45;color:#a6adc2;border-left:2px solid rgba(212,175,106,.5);padding-left:.55rem}
+  .n3i-grade-line b{color:var(--text);font-weight:600}
+  .n3i-grade-help{display:flex;justify-content:flex-end;margin:.15rem 0 0}
+  .n3i-grade-q{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-strong);background:transparent;color:var(--text-muted);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;line-height:1}
+  .n3i-grade-q[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+  .n3i-ab{margin:.4rem 0 0;font-size:.76rem;line-height:1.45;color:#a6adc2;border-left:2px solid rgba(212,175,106,.5);padding-left:.55rem}
   .n3i-overlay{position:fixed;inset:0;z-index:9997;background:rgba(4,6,12,.74);display:flex;align-items:flex-end;justify-content:center}
   @media(min-width:700px){.n3i-overlay{align-items:center;padding:1rem}}
   .n3i-sheet{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--bg2);border:1px solid var(--border-strong);border-radius:20px 20px 0 0;padding:1.05rem 1.05rem 1.3rem;color:var(--text)}
@@ -189,6 +195,83 @@ function renderHint(viewId) {
   saveState({ ...state, hints: { ...seen, [viewId]: 1 } });
 }
 
+/* ---------- the grade row: four words nobody explains ---------- */
+const GRADE_TEXT = '<b>Again</b>: you did not know it, so it comes back soonest. <b>Hard</b>: you got it, but it took effort. <b>Good</b>: you knew it. <b>Easy</b>: instant. This is what decides what comes back tomorrow.';
+
+function removeGradeLine() {
+  const line = document.getElementById('n3i-grade-line');
+  if (line) line.remove();
+}
+
+function ensureGradeHelp(controls) {
+  if (document.getElementById('n3i-grade-help')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'n3i-grade-help';
+  wrap.id = 'n3i-grade-help';
+  wrap.innerHTML = '<button type="button" class="n3i-grade-q" id="n3i-grade-q" aria-expanded="false" aria-label="What do the grade buttons mean?">?</button>';
+  controls.insertAdjacentElement('afterend', wrap);
+  const btn = document.getElementById('n3i-grade-q');
+  btn.onclick = () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    if (open) { removeGradeLine(); return; }
+    const line = document.createElement('p');
+    line.className = 'n3i-grade-line';
+    line.id = 'n3i-grade-line';
+    line.innerHTML = GRADE_TEXT;
+    wrap.insertAdjacentElement('beforebegin', line);
+  };
+}
+
+/* The first three revealed cards carry the explanation; after that it is gone
+   for good and the question mark keeps it one tap away. */
+function watchGradeRow() {
+  const controls = document.getElementById('grade-controls');
+  if (!controls) return;
+  const sync = () => {
+    const visible = controls.style.display && controls.style.display !== 'none';
+    if (!visible) { removeGradeLine(); return; }
+    const state = loadState();
+    const shown = Number(state.gradeCards || 0);
+    if (shown < 3) {
+      if (!document.getElementById('n3i-grade-line')) {
+        const line = document.createElement('p');
+        line.className = 'n3i-grade-line';
+        line.id = 'n3i-grade-line';
+        line.innerHTML = GRADE_TEXT;
+        controls.insertAdjacentElement('afterend', line);
+        saveState({ ...state, gradeCards: shown + 1 });
+      }
+      return;
+    }
+    removeGradeLine();
+    ensureGradeHelp(controls);
+  };
+  new MutationObserver(sync).observe(controls, { attributes: true, attributeFilter: ['style'] });
+  sync();
+}
+
+/* ---------- the A and B switch on Home ---------- */
+const AB_TEXT = 'A shows the kanji first, B shows the kana first, Both mixes them. Either way the answer stays hidden until you tap.';
+
+function watchPartToggle() {
+  const group = document.getElementById('hrd-part');
+  if (!group) return;
+  group.addEventListener('click', () => {
+    const state = loadState();
+    if (state.abHinted) return;
+    const row = group.closest('.hrd-row');
+    if (!row) return;
+    const line = document.createElement('p');
+    line.className = 'n3i-ab';
+    line.id = 'n3i-ab-hint';
+    line.textContent = AB_TEXT;
+    row.insertAdjacentElement('afterend', line);
+    saveState({ ...state, abHinted: true });
+    setTimeout(() => { const el = document.getElementById('n3i-ab-hint'); if (el) el.remove(); }, 12000);
+  }, { capture: true });
+}
+
 /* ---------- How this works, always available under More ---------- */
 const GUIDE = [
   ['Study', [
@@ -253,4 +336,6 @@ export function initIntro() {
   window.__n3IntroView = introOnView;
   window.openIntroGuide = openIntroGuide;
   if (document.getElementById('view-home')) renderStartCard();
+  watchGradeRow();
+  watchPartToggle();
 }
