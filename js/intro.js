@@ -208,8 +208,9 @@ function ensureGradeHelp(controls) {
   const wrap = document.createElement('div');
   wrap.className = 'n3i-grade-help';
   wrap.id = 'n3i-grade-help';
+  wrap.style.gridColumn = '1 / -1';
   wrap.innerHTML = '<button type="button" class="n3i-grade-q" id="n3i-grade-q" aria-expanded="false" aria-label="What do the grade buttons mean?">?</button>';
-  controls.insertAdjacentElement('afterend', wrap);
+  controls.appendChild(wrap);
   const btn = document.getElementById('n3i-grade-q');
   btn.onclick = () => {
     const open = btn.getAttribute('aria-expanded') === 'true';
@@ -218,8 +219,9 @@ function ensureGradeHelp(controls) {
     const line = document.createElement('p');
     line.className = 'n3i-grade-line';
     line.id = 'n3i-grade-line';
+    line.style.gridColumn = '1 / -1';
     line.innerHTML = GRADE_TEXT;
-    wrap.insertAdjacentElement('beforebegin', line);
+    controls.insertBefore(line, wrap);
   };
 }
 
@@ -229,7 +231,8 @@ function watchGradeRow() {
   const controls = document.getElementById('grade-controls');
   if (!controls) return;
   const sync = () => {
-    const visible = controls.style.display && controls.style.display !== 'none';
+    // Visible means actually on screen, not merely display:'' between renders.
+    const visible = controls.getBoundingClientRect().height > 0;
     if (!visible) { removeGradeLine(); return; }
     const state = loadState();
     const shown = Number(state.gradeCards || 0);
@@ -238,8 +241,9 @@ function watchGradeRow() {
         const line = document.createElement('p');
         line.className = 'n3i-grade-line';
         line.id = 'n3i-grade-line';
+        line.style.gridColumn = '1 / -1';
         line.innerHTML = GRADE_TEXT;
-        controls.insertAdjacentElement('afterend', line);
+        controls.appendChild(line);
         saveState({ ...state, gradeCards: shown + 1 });
       }
       return;
