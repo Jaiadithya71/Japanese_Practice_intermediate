@@ -28,9 +28,16 @@ function when(iso) {
 /* ---------- feedback ---------- */
 function feedbackHTML() {
   if (!user) {
+    // A visitor gets the same box. The note is tagged to this device only, so
+    // no account or email address is asked for.
     return `<div class="n3s-card" data-n3f>
-      <h3><i class="fa-solid fa-comment-dots"></i> Feedback</h3>
-      <p>Sign in above to send a note. It goes straight to the person who builds this app.</p>
+      <h3><i class="fa-solid fa-comment-dots"></i> Something broken, or missing?</h3>
+      <p>No account needed. The note is tagged to this device, so it can still be traced back to you here.</p>
+      <textarea id="n3f-text" class="n3f-text" rows="3" maxlength="2000" placeholder="What's broken or what's missing?"></textarea>
+      <div class="n3f-row">
+        <button class="btn btn-primary btn-sm" id="n3f-send">Send</button>
+        <span class="n3f-msg" id="n3f-msg"></span>
+      </div>
     </div>`;
   }
   return `<div class="n3s-card" data-n3f>
@@ -54,9 +61,24 @@ function currentScreen() {
   } catch (_) { return ''; }
 }
 
+/* An anonymous id for this device, made once and kept. It is what ties a
+   signed-out note to the person who sent it; it carries no personal data. */
+function deviceId() {
+  try {
+    let id = localStorage.getItem('n3_device_id');
+    if (id && /^[A-Za-z0-9_-]{8,64}$/.test(id)) return id;
+    const bytes = new Uint8Array(12);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('n3_device_id', id);
+    return id;
+  } catch (_) { return ''; }
+}
+
 function wireFeedback(root) {
   const box = root.querySelector('[data-n3f]');
-  if (!box || !user) return;
+  if (!box) return;
   const text = box.querySelector('#n3f-text');
   const send = box.querySelector('#n3f-send');
   const msg = box.querySelector('#n3f-msg');
@@ -71,9 +93,9 @@ function wireFeedback(root) {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: value, screen: currentScreen() }),
+        body: JSON.stringify({ text: value, screen: currentScreen(), deviceId: user ? undefined : deviceId() }),
       });
-      if (res.status === 401) { msg.textContent = 'Signed out. Sign in above and try again.'; msg.className = 'n3f-msg bad'; return; }
+      if (res.status === 401) { msg.textContent = 'Sign in above to send a note from this browser.'; msg.className = 'n3f-msg bad'; return; }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       text.value = '';
       // The owner's list of what people sent lives in the same block; rebuild it
@@ -98,7 +120,7 @@ function privacyHTML() {
   if (!user) {
     return `<div class="n3s-card" data-n3p>
       <h3><i class="fa-solid fa-shield-halved"></i> What is stored</h3>
-      <p>Nothing is stored on the server while you are signed out. Your progress stays on this device.</p>
+      <p>Your progress stays on this device. While you are signed out the server keeps nothing about you, except a note you choose to send: it is stored with an anonymous id for this device so it can still be answered, and nothing else is kept.</p>
     </div>`;
   }
   return `<div class="n3s-card" data-n3p>

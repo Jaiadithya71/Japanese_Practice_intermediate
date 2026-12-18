@@ -16,7 +16,7 @@ import { openReadingLesson, closeReadingWorkspace, setReadingCategory, selectQui
 import { scheduleGistSave, openSyncSetup, closeSyncSetup, connectGist, forceSyncNow, retryHomeSync, disconnectGist, initSyncUI } from './gist-sync.js?v=20261207-rlog';
 import { initCloudSync } from './cloud-sync.js?v=20261217-cloud';
 import { initIntro } from './intro.js?v=20261218-firstrun1';
-import { initSupport } from './support.js?v=20261218-notify1';
+import { initSupport } from './support.js?v=20261218-anon1';
 import {
   renderKanjiView, setKanjiTab, setKanjiPart, setKanjiLesson, setKanjiFilter, onKanjiSearch,
   openKanjiModal, closeKanjiModal, toggleModalKanjiHard, drillActiveModalKanji,

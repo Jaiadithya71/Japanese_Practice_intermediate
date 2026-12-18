@@ -71,7 +71,7 @@ async function notifyOwner(note) {
   const lines = [
     'New note in the N3 app.',
     '',
-    'From: ' + (note.name ? note.name + ' <' + (note.email || 'unknown') + '>' : (note.email || 'unknown')),
+    'From: ' + (note.anonymous ? 'a signed-out visitor (no account, no email)' : (note.name ? note.name + ' <' + (note.email || 'unknown') + '>' : (note.email || 'unknown'))),
     'When: ' + when,
     'Screen: ' + (note.screen || 'not recorded'),
     '',
@@ -85,7 +85,7 @@ async function notifyOwner(note) {
       body: JSON.stringify({
         from: NOTIFY_FROM,
         to: [NOTIFY_TO],
-        subject: 'N3 feedback from ' + (note.email || 'a learner'),
+        subject: 'N3 feedback from ' + (note.anonymous ? 'a signed-out visitor' : (note.email || 'a learner')),
         text: lines.join('\n'),
       }),
     });
@@ -103,9 +103,14 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!SECRET || !KV_URL || !KV_TOKEN) return res.status(503).json({ error: 'storage is not configured' });
   const session = readSession(req, SECRET);
-  if (!session) return res.status(401).json({ error: 'signed out' });
 
-  const isOwner = Boolean(OWNER_EMAIL) && String(session.email || '').toLowerCase() === OWNER_EMAIL;
+  // A visitor with no account can still leave a note: it is keyed to an
+  // anonymous device id the app keeps on the device, so a reply can be tied to
+  // them without an account or an email address. Reading and deleting notes
+  // still need a signed-in account.
+  if (!session && req.method !== 'POST') return res.status(401).json({ error: 'signed out' });
+
+  const isOwner = Boolean(session && OWNER_EMAIL) && String(session.email || '').toLowerCase() === OWNER_EMAIL;
 
   try {
     if (req.method === 'GET') {
@@ -118,15 +123,22 @@ export default async function handler(req, res) {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
       const text = String(body.text || '').trim().slice(0, MAX_CHARS);
       if (!text) return res.status(400).json({ error: 'say what is broken or missing' });
+      let owner = session ? session.sub : '';
+      if (!owner) {
+        const device = String(body.deviceId || '').trim();
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(device)) return res.status(400).json({ error: 'device id missing' });
+        owner = 'device:' + device;
+      }
       const note = {
         at: new Date().toISOString(),
-        email: session.email || '',
-        name: session.name || '',
+        email: session ? (session.email || '') : '',
+        name: session ? (session.name || '') : '',
+        anonymous: !session,
         text,
         screen: String(body.screen || '').slice(0, 120),
       };
-      const key = encodeURIComponent(listKey(session.sub));
-      const me = hash(session.sub);
+      const key = encodeURIComponent(listKey(owner));
+      const me = hash(owner);
       const idx = encodeURIComponent(INDEX_KEY);
       await kv(`/lpush/${key}/${encodeURIComponent(JSON.stringify(note))}`, { method: 'POST' });
       await kv(`/ltrim/${key}/0/${MAX_KEPT - 1}`, { method: 'POST' });
