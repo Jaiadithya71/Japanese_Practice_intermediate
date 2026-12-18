@@ -1,4 +1,4 @@
-import { setHomeReviewPhase } from './home.js?v=20261218-resilient1';
+import { setHomeReviewPhase } from './home.js?v=20261218-firstrun1';
 window.setHomeReviewPhase = setHomeReviewPhase;
 /* =======================================================
    NIHONGO INTERMEDIATE — main.js
@@ -11,11 +11,11 @@ import { loadStats, updateSidebarStats, toggleWordHard } from './srs.js?v=202612
 import { showView } from './navigation.js?v=20261201-tracks3';
 import { previousStudyCard, nextStudyCard, startStudy, startLearnNew, learnGotIt, startDueReview, repeatDueReview, startOmniReview, flipCard, gradeCard, exitStudy, playCurrentCardAudio, toggleCurrentCardHard } from './study.js?v=20261210-g119kana';
 import { setChapterGroup, selectChapter, setVocabFilter, onVocabSearch, toggleFurigana, playAudio, onToggleHard, drillAllHardWords, toggleRevealHardWords, setWeakPointsFilter, drillVocabSelected, toggleVocabMultiSelectMode } from './vocab-browser.js?v=20261119-review-again';
-import { setHomeGroup, toggleChapterSelection, selectAllChaptersInGroup, clearChapterSelection, renderHomeView, setHomeSessionSize, setHomeStudyDirection, startSelectedLessonRun, startNextHomeBatch, renderHomeActivity, startSelectedLessonTestRun } from './home.js?v=20261218-resilient1';
+import { setHomeGroup, toggleChapterSelection, selectAllChaptersInGroup, clearChapterSelection, renderHomeView, setHomeSessionSize, setHomeStudyDirection, startSelectedLessonRun, startNextHomeBatch, renderHomeActivity, startSelectedLessonTestRun } from './home.js?v=20261218-firstrun1';
 import { openReadingLesson, closeReadingWorkspace, setReadingCategory, selectQuizOption, submitQuizAnswers, addMissedQuestionsToSRS, toggleSentenceTranslations } from './reader.js?v=20261119-review-again';
 import { scheduleGistSave, openSyncSetup, closeSyncSetup, connectGist, forceSyncNow, retryHomeSync, disconnectGist, initSyncUI } from './gist-sync.js?v=20261207-rlog';
 import { initCloudSync } from './cloud-sync.js?v=20261217-cloud';
-import { initIntro } from './intro.js?v=20261218-grade5';
+import { initIntro } from './intro.js?v=20261218-firstrun1';
 import { initSupport } from './support.js?v=20261218-notify1';
 import {
   renderKanjiView, setKanjiTab, setKanjiPart, setKanjiLesson, setKanjiFilter, onKanjiSearch,

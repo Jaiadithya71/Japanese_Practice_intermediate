@@ -147,12 +147,14 @@ function renderStartCard() {
   document.getElementById('n3i-start').onclick = () => {
     saveState({ ...loadState(), done: true, cardShown: true });
     card.remove();
-    const tile = [...document.querySelectorAll('#view-home button')]
-      .find(b => /Lesson 1 part A/i.test(b.textContent || ''));
-    if (tile) {
-      tile.click();
-      tile.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    }
+    // Select Lesson 1 part A, then start the session with the same call the
+    // Flashcards button makes. (The tile's own label lives in its aria-label,
+    // which is why matching on its text used to find nothing.)
+    try {
+      const segA = document.querySelector('.home-lesson-ab-seg[data-selkey="1"]');
+      if (segA && segA.getAttribute('aria-pressed') !== 'true') window.toggleChapterSelection('1');
+    } catch (_) {}
+    try { window.startSelectedLessonRun(); } catch (_) {}
   };
 }
 

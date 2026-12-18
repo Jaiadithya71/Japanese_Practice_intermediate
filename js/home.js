@@ -41,6 +41,7 @@ export function renderHomeView() {
   homeReviewInfoOpen = false; // the helper line collapses again on re-entering Home
   try { state.studyDirection = localStorage.getItem('n3_home_study_direction') || state.studyDirection; } catch (_) {}
   updateMasteryCounters();
+  preselectFirstLessonOnFreshDevice();
   // Home starts with no lesson selected. Learners choose lessons explicitly or use Select All.
   try {
     const ov = document.getElementById('home-include-overlaps');
@@ -54,6 +55,18 @@ export function renderHomeView() {
   renderHomeActivity();
   updatePillarCards();
   updateHomeLessonControls();
+}
+
+/* A device that has never studied opens with Lesson 1 already chosen, so the
+   start control is live on arrival instead of disabled until a tile is tapped.
+   A learner with any progress keeps whatever they had selected. */
+function preselectFirstLessonOnFreshDevice() {
+  try {
+    if (state.selectedChapters && state.selectedChapters.size) return;
+    if (Object.keys(state.stats || {}).length) return;
+    if (localStorage.getItem('n3_intro_v1')) return;
+    state.selectedChapters.add('1');
+  } catch (_) {}
 }
 
 export function updateMasteryCounters() {
@@ -360,14 +373,13 @@ function renderLessonTiles(container) {
 
 function homeRunSize() {
   try {
-    // Apply the new default once on existing devices, then keep later choices.
-    if (localStorage.getItem('n3_home_session_size_default_v2') !== 'all') {
-      localStorage.setItem('n3_home_session_size', 'all');
-      localStorage.setItem('n3_home_session_size_default_v2', 'all');
-    }
     const size = localStorage.getItem('n3_home_session_size');
-    return ['10', '20', '50', 'all'].includes(size) ? size : 'all';
-  } catch (_) { return 'all'; }
+    if (['10', '20', '50', 'all'].includes(size)) return size;
+    // First session on a device: ten cards, not the whole lesson. A learner
+    // who picks another size keeps it from then on.
+    try { localStorage.setItem('n3_home_session_size', '10'); } catch (_) {}
+    return '10';
+  } catch (_) { return '10'; }
 }
 
 export function setHomeSessionSize(value) {
