@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="css/study-mobile.css?v=20261207-g119" />
   <link rel="stylesheet" href="css/premium.css?v=1" />
   <link rel="stylesheet" href="css/listening.css?v=20261201-tracks3" />
+  <link rel="stylesheet" href="css/support.css?v=20261218-1" />
 </head>
 <body>
 
@@ -122,6 +123,7 @@
         <span class="home-status-saved"><i class="fa-solid fa-floppy-disk"></i> Progress saved on this device</span>
         <button type="button" id="home-sync-state" class="home-status-sync n3s-idle" aria-label="Gist sync: sync off" title="Sync off" disabled onclick="window.retryHomeSync()"><i class="fa-solid fa-cloud"></i><span>Sync off</span></button>
       </div>
+      <p class="home-what" id="home-what">A JLPT N3 study app for learners working through the intermediate textbook: vocabulary, kanji, grammar and reading, reviewed on a spaced schedule.</p>
       <div id="dash-loading-status" style="font-size: 0.85rem; color: var(--accent); margin: 0 0 0.75rem;"></div>
 
       <section id="home-review-due" class="home-review-due" aria-label="Due reviews">
@@ -163,6 +165,7 @@
             <button class="home-picker-action" onclick="window.clearChapterSelection()"><i class="fa-solid fa-square-minus"></i> Clear</button>
           </div>
         </div>
+        <p id="home-lesson-key" class="home-lesson-key">1–21 vocab · C characteristics · R reading · K kanji · G grammar</p>
         <div id="home-lesson-grid" class="home-lesson-grid" aria-label="Vocabulary lessons and grammar sets"></div>
         <p id="home-lessons-count" class="home-picker-summary">0 lessons selected</p>
         <div class="home-run-settings">
@@ -1238,6 +1241,7 @@
       <button class="more-item" onclick="closeMoreMenu();startOmniReview()"><i class="fa-solid fa-bolt"></i><span>Review all due</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item" onclick="closeMoreMenu();showView('hard-words')"><i class="fa-solid fa-fire"></i><span>Weak points</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item" onclick="closeMoreMenu();showView('class-track')"><i class="fa-solid fa-graduation-cap"></i><span>Class progress</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
+      <button class="more-item" onclick="closeMoreMenu();window.openIntroGuide ? window.openIntroGuide() : null"><i class="fa-solid fa-circle-question"></i><span>How this works</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item" onclick="closeMoreMenu();openSettingsDrawer()"><i class="fa-solid fa-gear"></i><span>Settings &amp; data</span><i class="fa-solid fa-chevron-right more-arrow"></i></button>
       <button class="more-item more-close" onclick="closeMoreMenu()">Close</button>
     </div>
@@ -1313,7 +1317,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js?v=20261217-cloudsync"></script>
+  <script type="module" src="js/main.js?v=20261218-support4"></script>
 
   <!-- ===== SLIDE-OVER SETTINGS DRAWER ===== -->
   <div id="settings-drawer-overlay" class="settings-drawer-overlay" onclick="if(event.target===this)closeSettingsDrawer()">

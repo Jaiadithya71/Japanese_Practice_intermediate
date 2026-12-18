@@ -240,6 +240,11 @@ export function showView(viewId) {
   const main = document.getElementById('main');
   if (main) main.scrollTop = 0;
 
+  // First-visit introduction hook (no-op once the device has history).
+  if (typeof window !== 'undefined' && typeof window.__n3IntroView === 'function') {
+    try { window.__n3IntroView(viewId); } catch (_) {}
+  }
+
   // Lifecycle updates for target view
   if (viewId === 'today' || viewId === 'home') {
     renderHomeView();

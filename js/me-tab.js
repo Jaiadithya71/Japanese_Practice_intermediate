@@ -10,7 +10,6 @@ import { state } from './state.js';
 import {
   HARD_THRESHOLD,
   LEECH_LAPSES,
-  EXAM_DATE_ISO
 } from './config.js';
 import {
   getItemStats,
@@ -39,7 +38,9 @@ export const SETTINGS_STORAGE_KEY = 'nihongo_intermediate_settings_v1';
 
 // Default Application Settings
 export const DEFAULT_SETTINGS = {
-  examDate: EXAM_DATE_ISO || '2026-12-13',
+  // No exam date until the learner sets one. Nothing assumes a date, and the
+  // SRS cap stays off while this is empty.
+  examDate: '',
   profile: 'standard', // 'light' | 'standard' | 'intensive'
   studyDays: 6,
   timeBudget: 40,
@@ -967,15 +968,15 @@ export function renderSettingsSegment() {
   if (!panel) return;
 
   const settings = state.settings || loadSettings();
-  const examDate = settings.examDate || EXAM_DATE_ISO || '2026-12-13';
+  const examDate = settings.examDate || '';
   const profileKey = (settings.profile || 'standard').toLowerCase();
   const studyDays = settings.studyDays !== undefined ? settings.studyDays : 6;
   const reviewAgainThreshold = normalizeReviewAgainThreshold(settings.reviewAgainAccuracyThreshold);
 
-  // Compute countdown
+  // Countdown, only when a date is set
   const now = Date.now();
-  const examMs = new Date(examDate).getTime();
-  const daysLeft = Math.max(0, Math.ceil((examMs - now) / 86400000));
+  const examMs = examDate ? new Date(examDate).getTime() : NaN;
+  const daysLeft = Number.isFinite(examMs) ? Math.max(0, Math.ceil((examMs - now) / 86400000)) : null;
 
   panel.innerHTML = `
     <div class="settings-segment-wrap">
@@ -1002,7 +1003,7 @@ export function renderSettingsSegment() {
                  onchange="window.onExamDateChange(this.value)">
           <div class="exam-countdown-badge">
             <i class="fa-solid fa-hourglass-half"></i>
-            <span><strong>${daysLeft}</strong> days until Exam</span>
+            <span>${daysLeft === null ? 'No date set: intervals are not capped' : `<strong>${daysLeft}</strong> days until Exam`}</span>
           </div>
         </div>
       </div>

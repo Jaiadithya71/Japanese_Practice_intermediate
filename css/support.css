@@ -1,0 +1,106 @@
+/* Styles for the app's own one-line description, the feedback box and the
+   stored-data block. Kept out of the pillar stylesheets so nothing there
+   shifts. */
+
+.home-what {
+  margin: 0 0 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.n3s-card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.n3s-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  color: #fff;
+}
+.n3s-card h3 i {
+  color: var(--accent);
+  margin-right: 0.5rem;
+}
+.n3s-card p {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.n3f-text {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 72px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+.n3f-text:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.n3f-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+}
+
+.n3f-msg {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.n3f-msg.good { color: #22d3a4; }
+.n3f-msg.bad { color: #fbbf24; }
+
+.n3o-note {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.n3o-note:last-child { border-bottom: 0; }
+.n3o-meta {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  margin-bottom: 0.2rem;
+}
+.n3o-text {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.n3o-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* The grade-help button in the card header. It sits in the same row as the
+   audio and hard-item buttons and adds nothing to the grade row below. */
+.n3i-q-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-muted);
+}
+.n3i-q-btn[aria-expanded="true"] {
+  color: var(--accent);
+}

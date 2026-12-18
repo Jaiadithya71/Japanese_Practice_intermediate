@@ -15,6 +15,8 @@ import { setHomeGroup, toggleChapterSelection, selectAllChaptersInGroup, clearCh
 import { openReadingLesson, closeReadingWorkspace, setReadingCategory, selectQuizOption, submitQuizAnswers, addMissedQuestionsToSRS, toggleSentenceTranslations } from './reader.js?v=20261119-review-again';
 import { scheduleGistSave, openSyncSetup, closeSyncSetup, connectGist, forceSyncNow, retryHomeSync, disconnectGist, initSyncUI } from './gist-sync.js?v=20261207-rlog';
 import { initCloudSync } from './cloud-sync.js?v=20261217-cloud';
+import { initIntro } from './intro.js?v=20261218-grade5';
+import { initSupport } from './support.js?v=20261218-1';
 import {
   renderKanjiView, setKanjiTab, setKanjiPart, setKanjiLesson, setKanjiFilter, onKanjiSearch,
   openKanjiModal, closeKanjiModal, toggleModalKanjiHard, drillActiveModalKanji,
@@ -239,6 +241,10 @@ async function initApp() {
   // deployment has no Google client configured, so nothing changes for a
   // device that only uses the Gist path.
   initCloudSync();
+  // A first-visit introduction. It does nothing at all on a device with history.
+  initIntro();
+  // Feedback, the stored-data note and the delete control, all in Settings.
+  initSupport();
   initUpdateCheck();
   console.log('Nihongo Intermediate initialized successfully.');
 }
