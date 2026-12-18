@@ -216,12 +216,13 @@ function ensureGradeHelp(controls) {
     const open = btn.getAttribute('aria-expanded') === 'true';
     btn.setAttribute('aria-expanded', String(!open));
     if (open) { removeGradeLine(); return; }
+    if (document.getElementById('n3i-grade-line')) return;
     const line = document.createElement('p');
     line.className = 'n3i-grade-line';
     line.id = 'n3i-grade-line';
     line.style.gridColumn = '1 / -1';
     line.innerHTML = GRADE_TEXT;
-    controls.insertBefore(line, wrap);
+    btn.parentElement.insertAdjacentElement('beforebegin', line);
   };
 }
 
@@ -268,6 +269,7 @@ function watchPartToggle() {
   group.addEventListener('click', () => {
     const state = loadState();
     if (state.abHinted) return;
+    if (document.getElementById('n3i-ab-hint')) return;
     const row = group.closest('.hrd-row');
     if (!row) return;
     const line = document.createElement('p');
