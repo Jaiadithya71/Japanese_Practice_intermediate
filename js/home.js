@@ -247,6 +247,50 @@ if (typeof window !== 'undefined') window.toggleHomeHardOnly = toggleHomeHardOnl
 export function renderLessonGrid() {
   const container = document.getElementById('home-lesson-grid');
   if (!container) return;
+  // A device can come back with progress written by an older build, or with a
+  // record that is not the shape this build expects. Tiles are built off-screen
+  // and swapped in only once at least one exists, so a bad record costs its own
+  // tile's counts and never the whole grid.
+  try {
+    renderLessonTiles(container);
+  } catch (err) {
+    try { console.warn('[n3] lesson grid fell back to plain tiles:', err); } catch (_) {}
+    renderPlainLessonTiles(container);
+  }
+  if (!container.children.length) renderPlainLessonTiles(container);
+  if (window.renderGrammar119) {
+    try { window.renderGrammar119(); } catch (err) { try { console.warn('[n3] grammar tiles skipped:', err); } catch (_) {} }
+  }
+  updateHomeLessonControls();
+}
+
+function lessonLabel(chId) {
+  return chId.startsWith('part2_')
+    ? 'C' + Number(chId.slice(6))
+    : (Number(chId) > 30 ? 'K' + (Number(chId) - 30)
+      : (Number(chId) > 21 ? 'R' + (Number(chId) - 21) : String(Number(chId))));
+}
+
+/** The last resort: one plain tile per lesson, no progress counts, no throw. */
+function renderPlainLessonTiles(container) {
+  try {
+    container.innerHTML = '';
+    homeTileEls.clear();
+    for (const chId of chapterKeysForGroup()) {
+      const words = (state.vocabDB && state.vocabDB[chId]) || [];
+      const tile = document.createElement('div');
+      tile.className = 'home-lesson-tile home-lesson-tile-ab';
+      if (state.selectedChapters && state.selectedChapters.has(chId)) tile.classList.add('selected');
+      tile.innerHTML = `<span class="home-lesson-tile-num">${lessonLabel(chId)}</span><span class="home-lesson-tile-count">${words.length ? words.length + 'w' : ''}</span>`;
+      tile.onclick = () => toggleChapterSelection(chId);
+      container.appendChild(tile);
+    }
+  } catch (err) {
+    try { console.error('[n3] could not render lesson tiles at all:', err); } catch (_) {}
+  }
+}
+
+function renderLessonTiles(container) {
   // One pass over the word list with non-mutating peeks gives every tile its
   // A and B tallies. The old per-tile filter/some loops ran getWordStatus
   // (which creates a full empty SRS record per unseen word) ~8,800 times per
@@ -257,15 +301,17 @@ export function renderLessonGrid() {
     const words = homeChapterWords(chId);
     const aKeySuffix = state.studyDirection === 'en-ja' ? ':rev' : '';
     for (const w of words) {
-      const a = peekItemStatus(`V:${w.id}${aKeySuffix}`);
-      if (a === 'mastered') am++; else if (a === 'hard') ah = true;
-      const b = peekItemStatus(`V:${w.id}:kana`);
-      if (b === 'mastered') bm++; else if (b === 'hard') bh = true;
+      try {
+        const a = peekItemStatus(`V:${w.id}${aKeySuffix}`);
+        if (a === 'mastered') am++; else if (a === 'hard') ah = true;
+        const b = peekItemStatus(`V:${w.id}:kana`);
+        if (b === 'mastered') bm++; else if (b === 'hard') bh = true;
+      } catch (_) { /* one unreadable record must not cost the tile */ }
     }
     counts[chId] = { am, ah, bm, bh, total: words.length };
   }
-  container.innerHTML = '';
-  homeTileEls.clear();
+  const fragment = document.createDocumentFragment();
+  const built = [];
   chapterKeysForGroup().forEach(chId => {
     const meta = state.chapterMetadata[chId] || {};
     const words = state.vocabDB[chId] || [];
@@ -298,12 +344,18 @@ export function renderLessonGrid() {
     segs.forEach(seg => {
       seg.onclick = () => toggleChapterSelection(seg.dataset.selkey);
     });
-    homeTileEls.set(chId, { tile, segA: segs[0], segB: segs[1], countEl: tile.querySelector('.home-lesson-tile-count') });
-    container.appendChild(tile);
+    built.push({ chId, tile, segA: segs[0], segB: segs[1] });
+    fragment.appendChild(tile);
   });
-  // Grammar set tiles (G1-G4) live in this same grid, after the lesson tiles.
-  if (window.renderGrammar119) window.renderGrammar119();
-  updateHomeLessonControls();
+  // Nothing built means the state could not be read at all: keep the previous
+  // grid on screen rather than blanking it, and let the caller fall back.
+  if (!built.length) return;
+  container.innerHTML = '';
+  homeTileEls.clear();
+  built.forEach(entry => {
+    homeTileEls.set(entry.chId, { tile: entry.tile, segA: entry.segA, segB: entry.segB, countEl: entry.tile.querySelector('.home-lesson-tile-count') });
+  });
+  container.appendChild(fragment);
 }
 
 function homeRunSize() {

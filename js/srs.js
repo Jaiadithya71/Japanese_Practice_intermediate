@@ -68,10 +68,28 @@ export function loadStats() {
   } catch {
     state.stats = {};
   }
+  // Progress written by an older build, or a record left as null by a failed
+  // write, can be anything at all. Keep every record that is a real object and
+  // drop the rest, so the app opens with the progress it can read instead of
+  // refusing to start.
+  if (!state.stats || typeof state.stats !== 'object' || Array.isArray(state.stats)) {
+    state.stats = {};
+  } else {
+    let dropped = 0;
+    for (const key of Object.keys(state.stats)) {
+      const rec = state.stats[key];
+      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) { delete state.stats[key]; dropped++; }
+    }
+    if (dropped) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats)); } catch (_) {}
+      try { console.info('[n3] dropped ' + dropped + ' unreadable progress records'); } catch (_) {}
+    }
+  }
   // Placeholder records accumulate from past picker renders; prune on every
   // load so saves, due scans and sync stay small. Write back directly (not
   // saveStats) to avoid scheduling a sync during boot.
-  const pruned = prunePlaceholderStats(state.stats);
+  let pruned = 0;
+  try { pruned = prunePlaceholderStats(state.stats); } catch (_) { pruned = 0; }
   if (pruned) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats)); } catch (_) {}
     try { console.info(`[n3] pruned ${pruned} empty placeholder progress records`); } catch (_) {}
