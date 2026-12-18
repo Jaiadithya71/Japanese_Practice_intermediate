@@ -18,6 +18,9 @@ const SECRET = process.env.SESSION_SECRET || '';
 const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const OWNER_EMAIL = String(process.env.FEEDBACK_OWNER_EMAIL || '').trim().toLowerCase();
+const NOTIFY_TO = String(process.env.FEEDBACK_NOTIFY_TO || '').trim();
+const RESEND_KEY = String(process.env.RESEND_API_KEY || '').trim();
+const NOTIFY_FROM = String(process.env.FEEDBACK_NOTIFY_FROM || 'N3 feedback <onboarding@resend.dev>').trim();
 
 const MAX_CHARS = 2000;
 const MAX_KEPT = 100;
@@ -59,6 +62,43 @@ async function allNotes() {
   return out.slice(0, 200);
 }
 
+/* Email the owner when a note lands. Nothing here may cost the note: the note
+   is already stored before this runs, every failure is swallowed, and a quota
+   or rate-limit answer is expected on a free plan, so it is logged quietly. */
+async function notifyOwner(note) {
+  if (!RESEND_KEY || !NOTIFY_TO) return;
+  const when = new Date(note.at || Date.now()).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+  const lines = [
+    'New note in the N3 app.',
+    '',
+    'From: ' + (note.name ? note.name + ' <' + (note.email || 'unknown') + '>' : (note.email || 'unknown')),
+    'When: ' + when,
+    'Screen: ' + (note.screen || 'not recorded'),
+    '',
+    'Note:',
+    String(note.text || ''),
+  ];
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: NOTIFY_FROM,
+        to: [NOTIFY_TO],
+        subject: 'N3 feedback from ' + (note.email || 'a learner'),
+        text: lines.join('\n'),
+      }),
+    });
+    if (!r.ok) {
+      const body = await r.text().catch(() => '');
+      const expected = r.status === 429 || r.status === 402 || /quota|rate limit|daily/i.test(body);
+      if (!expected) console.warn('[n3-feedback] notification failed', r.status, body.slice(0, 160));
+    }
+  } catch (err) {
+    console.warn('[n3-feedback] notification error', err && err.message ? err.message : err);
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!SECRET || !KV_URL || !KV_TOKEN) return res.status(503).json({ error: 'storage is not configured' });
@@ -83,6 +123,7 @@ export default async function handler(req, res) {
         email: session.email || '',
         name: session.name || '',
         text,
+        screen: String(body.screen || '').slice(0, 120),
       };
       const key = encodeURIComponent(listKey(session.sub));
       const me = hash(session.sub);
@@ -92,6 +133,7 @@ export default async function handler(req, res) {
       await kv(`/lrem/${idx}/0/${me}`, { method: 'POST' });
       await kv(`/lpush/${idx}/${me}`, { method: 'POST' });
       await kv(`/ltrim/${idx}/0/${MAX_OWNERS - 1}`, { method: 'POST' });
+      await notifyOwner(note);
       return res.status(200).json({ ok: true });
     }
 

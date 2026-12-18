@@ -100,7 +100,7 @@ function schedulePush(delay = PUSH_DEBOUNCE_MS) {
   pushTimer = setTimeout(() => { pushTimer = null; push(); }, delay);
 }
 
-async function pullAndMerge() {
+export async function pullAndMerge() {
   try {
     const res = await fetch('/api/progress', { cache: 'no-store' });
     if (res.status === 401) { info.user = null; return false; }

@@ -44,6 +44,16 @@ function feedbackHTML() {
   </div>`;
 }
 
+/* What the learner was looking at, so a note arrives with some context. */
+function currentScreen() {
+  try {
+    const view = document.querySelector('.view.active');
+    const id = view && view.id ? view.id.replace(/^view-/, '') : '';
+    const hash = (window.location.hash || '').replace(/^#/, '').slice(0, 40);
+    return [id, hash].filter(Boolean).join(' / ').slice(0, 100);
+  } catch (_) { return ''; }
+}
+
 function wireFeedback(root) {
   const box = root.querySelector('[data-n3f]');
   if (!box || !user) return;
@@ -61,7 +71,7 @@ function wireFeedback(root) {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: value }),
+        body: JSON.stringify({ text: value, screen: currentScreen() }),
       });
       if (res.status === 401) { msg.textContent = 'Signed out. Sign in above and try again.'; msg.className = 'n3f-msg bad'; return; }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
