@@ -228,9 +228,13 @@ function ensureGradeHelp(controls) {
 /* The first three revealed cards carry the explanation; after that it is gone
    for good and the question mark keeps it one tap away. */
 function watchGradeRow() {
-  const controls = document.getElementById('grade-controls');
-  if (!controls) return;
+  // The study view is rebuilt for every card, which replaces #grade-controls,
+  // so watch the view and look the row up fresh instead of holding one node.
+  const view = document.getElementById('view-study');
+  if (!view) return;
   const sync = () => {
+    const controls = document.getElementById('grade-controls');
+    if (!controls) { removeGradeLine(); return; }
     // Visible means actually on screen, not merely display:'' between renders.
     const visible = controls.getBoundingClientRect().height > 0;
     if (!visible) { removeGradeLine(); return; }
@@ -251,7 +255,7 @@ function watchGradeRow() {
     removeGradeLine();
     ensureGradeHelp(controls);
   };
-  new MutationObserver(sync).observe(controls, { attributes: true, attributeFilter: ['style'] });
+  new MutationObserver(sync).observe(view, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
   sync();
 }
 
