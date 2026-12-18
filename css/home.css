@@ -542,3 +542,8 @@
 .g119-tile.selected { background: rgba(139,92,246,.14); border-color: #8b5cf6; box-shadow: 0 0 0 1px rgba(139,92,246,.12); }
 .g119-tile.selected .home-lesson-tile-num { color: #a78bfa; }
 .hvs-row-g:first-of-type{} .hvs-row.hvs-row-g:nth-child(3){margin-top:.9rem;padding-top:.6rem;border-top:1px solid var(--border)}
+
+/* Permanent key for the lesson-tile prefixes. One line at 390px; it never
+   wraps and never shrinks below legible size. */
+.home-lesson-key{margin:.1rem 0 .55rem;font-size:.72rem;line-height:1.4;color:var(--text-dim);white-space:nowrap;letter-spacing:.005em}
+@media(max-width:420px){.home-lesson-key{font-size:.7rem}}
