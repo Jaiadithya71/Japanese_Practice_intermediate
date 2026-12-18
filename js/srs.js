@@ -298,6 +298,23 @@ export function peekWordStatus(wordId, direction = 'ja-en') {
  * @param {number} grade - 1: Again, 2: Hard, 3: Good, 4: Easy
  * @param {Object} [opts={}] - { inSession, now, cause, elapsedMs }
  */
+/* The exam date the learner set in Settings, or '' when they have not set one.
+   Deliberately no fallback to a date in config: an empty date means no cap at
+   all, so intervals follow the ladder until the learner sets one. The key is
+   the one me-tab.js writes (SETTINGS_STORAGE_KEY); it is repeated here because
+   importing me-tab.js would close a cycle back through study.js. */
+const SETTINGS_KEY = 'nihongo_intermediate_settings_v1';
+
+export function examDateFromSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return '';
+    const parsed = JSON.parse(raw);
+    const value = parsed && typeof parsed.examDate === 'string' ? parsed.examDate.trim() : '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+  } catch (_) { return ''; }
+}
+
 export function updateItemStats(itemKey, grade, opts = {}) {
   const s = getItemStats(itemKey);
   const now = opts.now || Date.now();
@@ -393,10 +410,11 @@ export function updateItemStats(itemKey, grade, opts = {}) {
       s.weight = Math.max(WEIGHT_MIN, (s.weight || 1.0) * 0.6);
     }
 
-    // Apply exam cap (doc 02 §4.3, ME-7)
-    const cap = examCapDays(now);
-    if (interval > 0) {
-      interval = Math.min(interval, cap);
+    // Apply the cap for the exam date the learner set, and only if they set
+    // one: no date means the ladder runs uncapped (doc 02 §4.3, ME-7).
+    const examDate = examDateFromSettings();
+    if (interval > 0 && examDate) {
+      interval = Math.min(interval, examCapDays(now, examDate));
     }
     s.interval = interval;
 
